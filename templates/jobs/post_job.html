@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}{% if is_edit %}Chỉnh sửa tin{% else %}Đăng tin tuyển dụng{% endif %} - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-6 lg:px-12 max-w-3xl mx-auto min-h-screen">
+  <div class="mb-6 pt-4">
+    <a href="{% url 'manage_jobs' %}" class="inline-flex items-center gap-1.5 text-blue-700 text-sm hover:text-blue-900 transition-colors font-medium">
+      <span class="material-symbols-outlined text-base">arrow_back</span> Quay lại quản lý tin
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-900 to-cyan-700 text-white p-8">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-white bg-opacity-15 flex items-center justify-center">
+          <span class="material-symbols-outlined text-white text-2xl">{% if is_edit %}edit{% else %}post_add{% endif %}</span>
+        </div>
+        <div>
+          <h1 class="text-2xl font-bold">{% if is_edit %}Chỉnh sửa tin tuyển dụng{% else %}Đăng tin tuyển dụng mới{% endif %}</h1>
+          <p class="text-blue-100 mt-0.5 text-sm">Điền đầy đủ thông tin để thu hút ứng viên phù hợp</p>
+        </div>
+      </div>
+    </div>
+
+    <form method="post" class="p-8 space-y-6 form-body">
+      {% csrf_token %}
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">Chức vụ / Vị trí tuyển dụng <span class="text-red-500">*</span></label>
+        {{ form.title }}
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Loại hình công việc</label>
+          {{ form.job_type }}
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Địa điểm làm việc</label>
+          {{ form.location }}
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Lương tối thiểu (VNĐ)</label>
+          {{ form.salary_min }}
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Lương tối đa (VNĐ)</label>
+          {{ form.salary_max }}
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Số lượng tuyển</label>
+          {{ form.slots }}
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-2">Hạn nộp hồ sơ</label>
+          {{ form.deadline }}
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">Kỹ năng yêu cầu</label>
+        {{ form.skills_required }}
+        <p class="text-xs text-slate-400 mt-1">Ví dụ: Python, Django, SQL, Git</p>
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">Mô tả công việc <span class="text-red-500">*</span></label>
+        {{ form.description }}
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">Yêu cầu ứng viên</label>
+        {{ form.requirements }}
+      </div>
+
+      <div>
+        <label class="block text-sm font-bold text-slate-700 mb-2">Quyền lợi & Phúc lợi</label>
+        {{ form.benefits }}
+      </div>
+
+      <div class="flex gap-4 pt-4 border-t border-slate-100">
+        <button type="submit" class="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
+          <span class="material-symbols-outlined">{% if is_edit %}save{% else %}publish{% endif %}</span>
+          {% if is_edit %}Lưu thay đổi{% else %}Đăng tin tuyển dụng{% endif %}
+        </button>
+        <a href="{% url 'manage_jobs' %}" class="px-6 py-3.5 border-2 border-slate-200 text-slate-600 rounded-xl font-semibold hover:bg-slate-50 hover:border-slate-300 transition-all text-center">Hủy</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

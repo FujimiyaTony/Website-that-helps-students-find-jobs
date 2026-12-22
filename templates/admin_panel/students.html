@@ -1,0 +1,129 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Quản lý Sinh viên - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-8 animate-fade-down">
+  <div>
+    <h1 class="text-3xl font-bold text-slate-900">Quản lý Sinh viên</h1>
+    <p class="text-slate-500 mt-1">Tổng cộng <strong class="text-blue-700">{{ students|length }}</strong> sinh viên</p>
+  </div>
+</div>
+
+<!-- Filter -->
+<div class="card p-5 mb-6 animate-fade-up">
+  <form method="get" class="flex flex-wrap gap-4 items-end">
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Tìm kiếm</label>
+      <div class="relative">
+        <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-base">search</span>
+        <input name="q" value="{{ search }}" placeholder="Tên, email..." class="pl-9 pr-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600 w-56"/>
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs font-semibold text-slate-500 uppercase mb-1">Chuyên ngành</label>
+      <select name="major" class="px-4 py-2 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-600">
+        <option value="">Tất cả</option>
+        {% for m in majors %}
+        <option value="{{ m }}" {% if major == m %}selected{% endif %}>{{ m }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="btn-primary px-5 py-2 text-sm flex items-center gap-2">
+      <span class="material-symbols-outlined text-base">search</span> Lọc
+    </button>
+    {% if search or major %}
+    <a href="{% url 'admin_students' %}" class="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm hover:bg-slate-200 transition-all flex items-center gap-1">
+      <span class="material-symbols-outlined text-base">close</span> Xóa
+    </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Table -->
+<div class="card overflow-hidden animate-fade-up delay-100">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b border-slate-100">
+        <tr>
+          <th class="text-left py-4 px-5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Sinh viên</th>
+          <th class="text-left py-4 px-5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Mã SV</th>
+          <th class="text-left py-4 px-5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Chuyên ngành</th>
+          <th class="text-left py-4 px-5 text-xs font-semibold text-slate-500 uppercase tracking-wide">GPA</th>
+          <th class="text-left py-4 px-5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Ứng tuyển</th>
+          <th class="text-left py-4 px-5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Trạng thái</th>
+          <th class="text-left py-4 px-5 text-xs font-semibold text-slate-500 uppercase tracking-wide">Hành động</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-50">
+        {% for student in students %}
+        <tr class="hover:bg-blue-50/50 transition-colors cursor-pointer" data-href="{% url 'admin_student_detail' student.pk %}">
+          <td class="py-4 px-5">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-full bg-gradient-to-br from-blue-500 to-cyan-400 flex items-center justify-center text-white text-sm font-bold flex-shrink-0">
+                {{ student.full_name|first|upper }}
+              </div>
+              <div>
+                <a href="{% url 'admin_student_detail' student.pk %}" class="font-semibold text-slate-800 hover:text-blue-700 hover:underline block">{{ student.full_name }}</a>
+                <p class="text-xs text-slate-500">{{ student.user.email }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-5 text-slate-600">{{ student.student_id|default:"—" }}</td>
+          <td class="py-4 px-5 text-slate-600">{{ student.major|default:"—" }}</td>
+          <td class="py-4 px-5">
+            {% if student.gpa %}
+            <span class="font-semibold {% if student.gpa >= 3.5 %}text-green-600{% elif student.gpa >= 3.0 %}text-blue-600{% else %}text-slate-600{% endif %}">
+              {{ student.gpa }}
+            </span>
+            {% else %}—{% endif %}
+          </td>
+          <td class="py-4 px-5">
+            <span class="badge badge-blue">{{ student.app_count }} đơn</span>
+          </td>
+          <td class="py-4 px-5">
+            {% if student.user.is_banned %}
+            <span class="badge badge-red">Bị cấm</span>
+            {% elif student.user.is_active %}
+            <span class="badge badge-green">Hoạt động</span>
+            {% else %}
+            <span class="badge bg-slate-100 text-slate-600">Không HĐ</span>
+            {% endif %}
+          </td>
+          <td class="py-4 px-5">
+            <div class="flex items-center gap-2">
+              <a href="{% url 'admin_student_detail' student.pk %}" class="px-3 py-1.5 bg-blue-50 text-blue-700 rounded-lg text-xs font-semibold hover:bg-blue-100 transition-all flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">visibility</span> Chi tiết
+              </a>
+              <form method="post" action="{% url 'toggle_ban_user' student.user.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}"/>
+                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1
+                  {% if student.user.is_banned %}bg-green-50 text-green-700 hover:bg-green-100{% else %}bg-red-50 text-red-600 hover:bg-red-100{% endif %}">
+                  <span class="material-symbols-outlined text-sm">{% if student.user.is_banned %}lock_open{% else %}block{% endif %}</span>
+                  {% if student.user.is_banned %}Mở khóa{% else %}Khóa{% endif %}
+                </button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="py-16 text-center text-slate-400">
+          <span class="material-symbols-outlined text-4xl block mb-2">school</span>
+          Không tìm thấy sinh viên nào.
+        </td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'admin_panel/_pagination.html' %}
+</div>
+
+<script>
+  document.querySelectorAll('tr[data-href]').forEach(function (row) {
+    row.addEventListener('click', function (event) {
+      if (event.target.closest('a, button, form, input')) { return; }
+      window.location.href = row.dataset.href;
+    });
+  });
+</script>
+{% endblock %}

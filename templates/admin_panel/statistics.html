@@ -1,0 +1,82 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Thống kê & Báo cáo - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-4xl font-bold text-slate-900">Thống kê & Báo cáo</h1>
+  <div class="flex gap-2">
+    <a href="?days=7" class="px-4 py-2 rounded-lg text-sm font-semibold {% if days == 7 %}bg-blue-700 text-white{% else %}bg-white border text-slate-700 hover:bg-slate-50{% endif %} transition">7 ngày</a>
+    <a href="?days=30" class="px-4 py-2 rounded-lg text-sm font-semibold {% if days == 30 %}bg-blue-700 text-white{% else %}bg-white border text-slate-700 hover:bg-slate-50{% endif %} transition">30 ngày</a>
+    <a href="?days=90" class="px-4 py-2 rounded-lg text-sm font-semibold {% if days == 90 %}bg-blue-700 text-white{% else %}bg-white border text-slate-700 hover:bg-slate-50{% endif %} transition">90 ngày</a>
+  </div>
+</div>
+
+<!-- Stats -->
+<div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8">
+  <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-blue-700">
+    <p class="text-slate-600 text-sm font-semibold mb-2">Người dùng mới</p>
+    <p class="text-4xl font-bold text-blue-700">{{ stats.new_users }}</p>
+    <p class="text-xs text-slate-500 mt-1">trong {{ days }} ngày qua</p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-green-600">
+    <p class="text-slate-600 text-sm font-semibold mb-2">Tin tuyển mới</p>
+    <p class="text-4xl font-bold text-green-600">{{ stats.new_jobs }}</p>
+    <p class="text-xs text-slate-500 mt-1">trong {{ days }} ngày qua</p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-primary">
+    <p class="text-slate-600 text-sm font-semibold mb-2">Ứng tuyển mới</p>
+    <p class="text-4xl font-bold text-primary">{{ stats.new_applications }}</p>
+    <p class="text-xs text-slate-500 mt-1">trong {{ days }} ngày qua</p>
+  </div>
+  <div class="bg-white rounded-xl shadow-sm p-6 border-l-4 border-orange-600">
+    <p class="text-slate-600 text-sm font-semibold mb-2">Tin đang tuyển</p>
+    <p class="text-4xl font-bold text-orange-600">{{ stats.active_jobs }}</p>
+    <p class="text-xs text-slate-500 mt-1">hiện tại</p>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+  <!-- Jobs by Type -->
+  <div class="bg-white rounded-xl shadow-sm p-6 border">
+    <h2 class="text-xl font-bold text-slate-900 mb-6">Phân loại công việc</h2>
+    <div class="space-y-4">
+      {% for item in jobs_by_type %}
+      <div class="flex items-center justify-between">
+        <span class="text-slate-700">
+          {% if item.job_type == 'fulltime' %}Toàn thời gian
+          {% elif item.job_type == 'parttime' %}Bán thời gian
+          {% elif item.job_type == 'internship' %}Thực tập
+          {% else %}Làm từ xa{% endif %}
+        </span>
+        <div class="flex items-center gap-3">
+          <div class="w-32 h-2 bg-slate-200 rounded-full overflow-hidden">
+            <div class="h-full bg-blue-700 rounded-full" style="width: {{ item.count|floatformat:0 }}0%"></div>
+          </div>
+          <span class="font-bold text-slate-900 w-8 text-right">{{ item.count }}</span>
+        </div>
+      </div>
+      {% empty %}
+      <p class="text-slate-500 text-center py-4">Chưa có dữ liệu</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- Top Employers -->
+  <div class="bg-white rounded-xl shadow-sm p-6 border">
+    <h2 class="text-xl font-bold text-slate-900 mb-6">Doanh nghiệp hàng đầu</h2>
+    <div class="space-y-4">
+      {% for employer in top_employers %}
+      <div class="flex items-center justify-between pb-3 border-b last:border-0">
+        <div>
+          <p class="font-semibold text-slate-900">{{ employer.company_name }}</p>
+          <p class="text-sm text-slate-500">{{ employer.industry|default:"Chưa cập nhật" }}</p>
+        </div>
+        <span class="bg-blue-50 text-blue-700 px-3 py-1 rounded-full text-sm font-semibold">{{ employer.job_count }} tin</span>
+      </div>
+      {% empty %}
+      <p class="text-slate-500 text-center py-4">Chưa có dữ liệu</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

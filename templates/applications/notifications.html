@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Thông báo - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<main class="page-canvas min-h-screen px-4 pb-16 pt-24 sm:px-6">
+  <div class="mx-auto max-w-4xl">
+    <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <p class="mb-1 text-sm font-semibold text-primary">Cập nhật mới nhất</p>
+        <h1 class="text-3xl font-extrabold text-slate-900">Thông báo</h1>
+        <p class="mt-1 text-sm text-slate-500">Tin việc làm phù hợp và thay đổi trạng thái đơn ứng tuyển.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a href="{% url 'job_alerts' %}" class="inline-flex items-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-sm font-semibold text-primary hover:bg-blue-50">
+          <span class="material-symbols-outlined text-base">notifications_active</span>Cảnh báo việc làm
+        </a>
+        {% if notifications %}
+        <form method="post" action="{% url 'mark_all_notifications_read' %}">
+          {% csrf_token %}
+          <button type="submit" class="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">
+            <span class="material-symbols-outlined text-base">done_all</span>Đánh dấu đã đọc
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if notifications %}
+    <div class="space-y-3">
+      {% for notification in notifications %}
+      <article class="flex flex-col gap-4 rounded-2xl border {% if notification.read_at %}border-slate-200 bg-white{% else %}border-blue-200 bg-blue-50/70{% endif %} p-5 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined mt-0.5 text-2xl {% if notification.kind == 'job_match' %}text-cyan-700{% else %}text-blue-700{% endif %}">
+            {% if notification.kind == 'job_match' %}work{% else %}assignment_turned_in{% endif %}
+          </span>
+          <div>
+            <h2 class="font-bold text-slate-900">{{ notification.title }}</h2>
+            <p class="mt-1 text-sm text-slate-600">{{ notification.message }}</p>
+            <time class="mt-2 block text-xs text-slate-400">{{ notification.created_at|date:"H:i d/m/Y" }}</time>
+          </div>
+        </div>
+        <form method="post" action="{% url 'mark_notification_read' notification.pk %}" class="sm:flex-shrink-0">
+          {% csrf_token %}
+          <button type="submit" class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-primary hover:bg-blue-100 sm:w-auto">
+            Xem chi tiết<span class="material-symbols-outlined text-base">arrow_forward</span>
+          </button>
+        </form>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-3xl border border-slate-200 bg-white px-6 py-20 text-center shadow-sm">
+      <span class="material-symbols-outlined text-5xl text-slate-300">notifications_none</span>
+      <h2 class="mt-4 text-xl font-bold text-slate-800">Bạn chưa có thông báo</h2>
+      <p class="mt-2 text-slate-500">Tạo cảnh báo để nhận tin tuyển dụng phù hợp qua email.</p>
+      <a href="{% url 'job_alerts' %}" class="mt-6 inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark">
+        <span class="material-symbols-outlined text-base">add_alert</span>Tạo cảnh báo việc làm
+      </a>
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

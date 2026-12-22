@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block title %}Hồ sơ Doanh nghiệp - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-6 lg:px-12 min-h-screen bg-slate-50">
+  <div class="max-w-6xl mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8 pt-4">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+          <span class="material-symbols-outlined text-blue-700 text-2xl">domain</span>
+        </div>
+        <div>
+          <h1 class="text-3xl font-bold text-blue-900">Hồ sơ Doanh nghiệp</h1>
+          <p class="text-slate-500 mt-0.5">Cập nhật thông tin nhận diện thương hiệu và liên hệ</p>
+        </div>
+      </div>
+      <a href="{% url 'manage_jobs' %}" class="flex items-center gap-2 px-5 py-2.5 bg-white border border-slate-200 text-slate-700 rounded-xl font-medium hover:border-blue-300 hover:text-blue-700 transition-all shadow-sm">
+        <span class="material-symbols-outlined text-base">dashboard_customize</span> Quản lý tin tuyển dụng
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Left Sidebar -->
+      <div class="lg:col-span-1 space-y-5">
+        <!-- Logo Card -->
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <h2 class="text-sm font-bold text-slate-700 mb-5 flex items-center gap-2 uppercase tracking-wide">
+            <span class="material-symbols-outlined text-base text-slate-500">image</span> Nhận diện thương hiệu
+          </h2>
+          <div class="flex flex-col items-center text-center">
+            <div class="relative group cursor-pointer mb-5">
+              <div class="w-28 h-28 rounded-2xl bg-slate-50 border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden group-hover:border-blue-400 transition-colors">
+                {% if profile.logo %}
+                  <img alt="Company Logo" class="w-full h-full object-contain" src="{{ profile.logo.url }}"/>
+                {% else %}
+                  <span class="material-symbols-outlined text-4xl text-slate-300 group-hover:text-blue-400 transition-colors">add_a_photo</span>
+                {% endif %}
+              </div>
+              <div class="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 rounded-2xl transition-opacity">
+                <span class="text-white text-xs font-bold uppercase">Thay Logo</span>
+              </div>
+            </div>
+            <div class="w-full kgu-form-group">
+              <label class="kgu-label">Tải logo lên (PNG, JPG)</label>
+              {{ form.logo }}
+              <p class="text-xs text-slate-400 mt-2">Chọn ảnh xong, nhấn <strong>Lưu</strong> ở form bên phải để cập nhật.</p>
+            </div>
+          </div>
+          <div class="pt-5 mt-5 border-t border-slate-100 flex items-center gap-3">
+            <span class="material-symbols-outlined text-slate-400 text-lg">alternate_email</span>
+            <div>
+              <p class="text-xs text-slate-400 font-medium">Tài khoản</p>
+              <p class="text-sm text-slate-700 font-semibold">{{ user.email }}</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="bg-blue-50 border border-blue-200 rounded-2xl p-5">
+          <div class="flex gap-3">
+            <span class="material-symbols-outlined text-blue-600 flex-shrink-0">info</span>
+            <p class="text-sm text-blue-800 leading-relaxed">
+              Thông tin đầy đủ và chính xác giúp tăng độ tin cậy với ứng viên lên đến <strong>80%</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Form -->
+      <div class="lg:col-span-2">
+        <form id="employer-profile-form" enctype="multipart/form-data" method="post">
+          {% csrf_token %}
+
+          <!-- Company Info -->
+          <div class="kgu-form-section">
+            <div class="kgu-form-section-header">
+              <div class="kgu-form-section-icon bg-blue-100">
+                <span class="material-symbols-outlined text-blue-700 text-base">business</span>
+              </div>
+              <div>
+                <p class="kgu-form-section-title">Thông tin công ty</p>
+                <p class="kgu-form-section-subtitle">Tên, lĩnh vực và website doanh nghiệp</p>
+              </div>
+            </div>
+            <div class="kgu-form-section-body">
+              <div class="kgu-form-grid">
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Tên công ty <span class="required">*</span></label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">domain</span>
+                    {{ form.company_name }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Lĩnh vực kinh doanh</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">category</span>
+                    {{ form.industry }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Website doanh nghiệp</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">language</span>
+                    {{ form.website }}
+                  </div>
+                </div>
+                <div class="kgu-form-group">
+                  <label class="kgu-label">Số điện thoại liên hệ</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">call</span>
+                    {{ form.phone }}
+                  </div>
+                </div>
+                <div class="kgu-form-group span-2">
+                  <label class="kgu-label">Người đại diện liên hệ</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">person</span>
+                    {{ form.contact_person }}
+                  </div>
+                </div>
+                <div class="kgu-form-group span-2">
+                  <label class="kgu-label">Địa chỉ trụ sở</label>
+                  <div class="kgu-input-wrap">
+                    <span class="kgu-input-icon material-symbols-outlined">location_on</span>
+                    {{ form.address }}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="kgu-form-section">
+            <div class="kgu-form-section-header">
+              <div class="kgu-form-section-icon bg-cyan-100">
+                <span class="material-symbols-outlined text-cyan-700 text-base">description</span>
+              </div>
+              <div>
+                <p class="kgu-form-section-title">Giới thiệu công ty</p>
+                <p class="kgu-form-section-subtitle">Văn hóa, sứ mệnh và giá trị cốt lõi</p>
+              </div>
+            </div>
+            <div class="kgu-form-section-body">
+              <div class="kgu-form-group">
+                {{ form.description }}
+                <p class="kgu-hint">Tối đa 2000 ký tự. Hãy mô tả về văn hóa và sứ mệnh của công ty.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <div class="kgu-form-footer">
+            <button class="flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all" type="submit">
+              <span class="material-symbols-outlined">save</span> Cập nhật hồ sơ doanh nghiệp
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

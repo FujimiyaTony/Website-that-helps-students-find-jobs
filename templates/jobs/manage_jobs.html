@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block title %}Quản lý tin đăng - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-6 lg:px-12 max-w-7xl mx-auto min-h-screen">
+  <div class="flex items-center justify-between mb-8 pt-4">
+    <div>
+      <h1 class="text-3xl font-bold text-blue-900">Quản lý tin tuyển dụng</h1>
+      <p class="text-slate-500 mt-1 text-sm">Quản lý và theo dõi tất cả tin tuyển dụng của bạn</p>
+    </div>
+    <a href="{% url 'post_job' %}" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+      <span class="material-symbols-outlined">add</span> Đăng tin mới
+    </a>
+  </div>
+
+  {% if not employer.is_verified %}
+  <div class="mb-6 rounded-xl border border-orange-200 bg-orange-50 px-5 py-4 text-orange-800">
+    <div class="flex items-start gap-3">
+      <span class="material-symbols-outlined text-orange-500">verified_user</span>
+      <div>
+        <p class="font-semibold">Doanh nghiệp chưa được xác minh</p>
+        <p class="text-sm mt-1">Bạn có thể quản lý tin hiện có, nhưng cần admin xác minh trước khi đăng tin tuyển dụng mới.</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stats -->
+  <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-8">
+    <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-blue-700">
+      <p class="text-slate-600 text-sm mb-1">Tổng tin đăng</p>
+      <p class="text-3xl font-bold text-blue-700">{{ stats.total }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-green-600">
+      <p class="text-slate-600 text-sm mb-1">Đang tuyển</p>
+      <p class="text-3xl font-bold text-green-600">{{ stats.active }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-orange-500">
+      <p class="text-slate-600 text-sm mb-1">Chờ duyệt</p>
+      <p class="text-3xl font-bold text-orange-500">{{ stats.pending }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-primary">
+      <p class="text-slate-600 text-sm mb-1">Tổng ứng viên</p>
+      <p class="text-3xl font-bold text-primary">{{ stats.total_applications }}</p>
+    </div>
+    <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-red-600">
+      <p class="text-slate-600 text-sm mb-1">Bị từ chối</p>
+      <p class="text-3xl font-bold text-red-600">{{ stats.rejected }}</p>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="bg-white rounded-xl p-4 shadow-sm border mb-6 flex gap-3 flex-wrap">
+    <a href="{% url 'manage_jobs' %}" class="px-4 py-2 rounded-lg text-sm font-semibold {% if not status_filter %}bg-blue-700 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %} transition">Tất cả</a>
+    <a href="?status=active" class="px-4 py-2 rounded-lg text-sm font-semibold {% if status_filter == 'active' %}bg-green-600 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %} transition">Đang tuyển</a>
+    <a href="?status=pending" class="px-4 py-2 rounded-lg text-sm font-semibold {% if status_filter == 'pending' %}bg-orange-500 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %} transition">Chờ duyệt</a>
+    <a href="?status=closed" class="px-4 py-2 rounded-lg text-sm font-semibold {% if status_filter == 'closed' %}bg-slate-600 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %} transition">Đã đóng</a>
+    <a href="?status=rejected" class="px-4 py-2 rounded-lg text-sm font-semibold {% if status_filter == 'rejected' %}bg-red-600 text-white{% else %}bg-slate-100 text-slate-700 hover:bg-slate-200{% endif %} transition">Từ chối</a>
+  </div>
+
+  <!-- Job List -->
+  {% if jobs %}
+  <div class="space-y-4">
+    {% for job in jobs %}
+    <div class="bg-white rounded-xl p-6 shadow-sm border flex items-start justify-between gap-4">
+      <div class="flex-1">
+        <div class="flex items-center gap-3 mb-2">
+          <h3 class="text-lg font-bold text-blue-900">{{ job.title }}</h3>
+          <span class="px-2 py-0.5 rounded-full text-xs font-semibold
+            {% if job.status == 'active' %}bg-green-100 text-green-700
+            {% elif job.status == 'pending' %}bg-orange-100 text-orange-700
+            {% elif job.status == 'paused' %}bg-yellow-100 text-yellow-700
+            {% elif job.status == 'rejected' %}bg-red-100 text-red-700
+            {% else %}bg-slate-100 text-slate-600{% endif %}">
+            {{ job.get_status_display }}
+          </span>
+        </div>
+        {% if job.rejection_reason %}
+        <p class="text-sm text-red-600 mb-2">Lý do từ chối: {{ job.rejection_reason }}</p>
+        {% endif %}
+        <div class="flex flex-wrap gap-4 text-sm text-slate-600">
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">location_on</span>{{ job.location }}</span>
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">payments</span>{{ job.get_salary_display }}</span>
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">people</span>{{ job.application_count }} ứng viên</span>
+          <span class="flex items-center gap-1"><span class="material-symbols-outlined text-base">calendar_today</span>{{ job.created_at|date:"d/m/Y" }}</span>
+        </div>
+      </div>
+      <div class="flex gap-2 flex-shrink-0">
+        <a href="{% url 'job_applications' job.pk %}" class="px-3 py-2 bg-blue-50 text-blue-700 rounded-lg text-sm font-semibold hover:bg-blue-100 transition flex items-center gap-1">
+          <span class="material-symbols-outlined text-base">people</span> Ứng viên
+        </a>
+        <a href="{% url 'edit_job' job.pk %}" class="px-3 py-2 bg-slate-100 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-200 transition flex items-center gap-1">
+          <span class="material-symbols-outlined text-base">edit</span>
+        </a>
+        <form method="post" action="{% url 'delete_job' job.pk %}" onsubmit="return confirm('Đóng tin tuyển dụng này? Ứng viên và lịch sử ứng tuyển vẫn được giữ lại.')">
+          {% csrf_token %}
+          <button type="submit" class="px-3 py-2 bg-red-50 text-red-600 rounded-lg text-sm font-semibold hover:bg-red-100 transition flex items-center gap-1">
+            <span class="material-symbols-outlined text-base">archive</span>
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-20 bg-white rounded-xl shadow-sm border">
+    <span class="material-symbols-outlined text-6xl text-slate-300">work_off</span>
+    <p class="text-slate-500 mt-4 text-lg">Chưa có tin tuyển dụng nào.</p>
+    <a href="{% url 'post_job' %}" class="mt-4 inline-block bg-blue-700 text-white px-6 py-3 rounded-lg font-semibold hover:bg-blue-800 transition">Đăng tin ngay</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

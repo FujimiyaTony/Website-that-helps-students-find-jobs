@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Đăng ký - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+/* ===== Trang đăng ký — màu lấy từ logo KGU: navy #15559a, xanh ngọc #00a8b5, cam #f37021 ===== */
+.rg { --navy:#15559a; --navy-d:#0a2544; --teal:#00a8b5; --teal-d:#008e9b; --orange:#f37021; --orange-d:#d95a10; --line:#dbe8f4; --ink:#1b2f4b; --muted:#5b7494; --bad:#d92d20;
+  min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); background: #f4f8fc; font-family: 'Inter', sans-serif; }
+.rg, .rg * { box-sizing: border-box; }
+.rg .material-symbols-outlined { font-size: 1.25rem; line-height: 1; }
+@media (min-width: 1024px) { .rg { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+
+/* --- Cột trái: thương hiệu --- */
+.rg-aside { display: none; position: relative; overflow: hidden; color: #fff; padding: 3rem; flex-direction: column; justify-content: center;
+  background: radial-gradient(circle at 88% 10%, rgba(0,168,181,.55), transparent 26rem), radial-gradient(circle at 8% 92%, rgba(243,112,33,.38), transparent 23rem), linear-gradient(155deg, #0a2544 0%, #12447d 48%, #15559a 100%); }
+.rg-aside::before { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px); background-size: 38px 38px; }
+@media (min-width: 1024px) { .rg-aside { display: flex; position: sticky; top: 0; height: 100vh; } }
+.rg-aside-inner { position: relative; z-index: 1; max-width: 30rem; margin: 0 auto; width: 100%; }
+.rg-brand { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: inherit; }
+.rg-brand-logo { flex: none; height: 4.5rem; padding: .3rem; background: #fff; border-radius: 1.1rem; box-shadow: 0 14px 34px rgba(0,0,0,.3); }
+.rg-brand-logo img { height: 100%; width: auto; display: block; border-radius: .8rem; }
+.rg-brand-text { padding-left: 1rem; border-left: 3px solid var(--teal); line-height: 1.2; font-family: 'Manrope','Inter',sans-serif; }
+.rg-brand-text b { display: block; font-size: 1rem; font-weight: 800; letter-spacing: -.01em; }
+.rg-brand-text strong { display: block; font-size: 1.3rem; font-weight: 800; color: #ff9a55; }
+.rg-brand-text small { display: block; margin-top: .25rem; font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8fe3ea; }
+.rg-hero { margin: 3rem 0 .75rem; font-family: 'Manrope','Inter',sans-serif; font-size: 2.6rem; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; }
+.rg-hero span { background: linear-gradient(90deg, #6fe3ec, #ffb27a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent; }
+.rg-lead { margin: 0 0 2rem; font-size: 1.05rem; line-height: 1.6; color: #cfe3f5; }
+.rg-feats { display: grid; gap: .85rem; }
+.rg-feat { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.1rem; border-radius: 1.1rem; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); backdrop-filter: blur(8px); transition: transform .25s ease, background-color .25s ease; }
+.rg-feat:hover { transform: translateY(-2px); background: rgba(255,255,255,.13); }
+.rg-feat-ico { flex: none; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; border-radius: .85rem; background: rgba(0,168,181,.28); color: #7fe9f0; }
+.rg-feat:nth-child(2) .rg-feat-ico { background: rgba(243,112,33,.3); color: #ffb27a; }
+.rg-feat:nth-child(3) .rg-feat-ico { background: rgba(255,255,255,.18); color: #fff; }
+.rg-feat h3 { margin: 0 0 .2rem; font-size: 1rem; font-weight: 700; }
+.rg-feat p { margin: 0; font-size: .85rem; line-height: 1.5; color: #bcd6ee; }
+
+/* --- Cột phải: biểu mẫu --- */
+.rg-main { display: flex; justify-content: center; align-items: flex-start; padding: 2rem 1.25rem 3rem;
+  background: linear-gradient(rgba(21,85,154,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(21,85,154,.03) 1px, transparent 1px), radial-gradient(circle at 90% 5%, rgba(0,168,181,.14), transparent 24rem), #f4f8fc; background-size: 38px 38px, 38px 38px, auto, auto; }
+@media (min-width: 1024px) { .rg-main { align-items: center; padding: 2.5rem 3rem; } }
+.rg-card { width: 100%; max-width: 34rem; padding: 2rem; background: #fff; border: 1px solid rgba(185,221,247,.9); border-radius: 1.75rem; box-shadow: 0 24px 70px rgba(10,37,68,.12); }
+@media (max-width: 520px) { .rg-card { padding: 1.4rem 1.15rem; border-radius: 1.4rem; } }
+.rg-back { display: inline-flex; align-items: center; gap: .35rem; font-size: .85rem; font-weight: 600; color: var(--muted); text-decoration: none; }
+.rg-back:hover { color: var(--navy); }
+.rg-mobile-brand { display: flex; align-items: center; gap: .75rem; margin: 1rem 0 0; text-decoration: none; }
+.rg-mobile-brand img { height: 3.25rem; width: auto; border-radius: .8rem; border: 1px solid var(--line); }
+.rg-mobile-brand span { font-family: 'Manrope','Inter',sans-serif; font-size: .8rem; font-weight: 800; line-height: 1.2; color: var(--navy-d); text-transform: uppercase; }
+.rg-mobile-brand span b { color: var(--orange); }
+@media (min-width: 1024px) { .rg-mobile-brand { display: none; } }
+.rg-title { margin: 1.25rem 0 .25rem; font-family: 'Manrope','Inter',sans-serif; font-size: 1.75rem; line-height: 1.2; font-weight: 800; color: var(--navy-d); letter-spacing: -.02em; }
+.rg-sub { margin: 0 0 1.5rem; font-size: .92rem; color: var(--muted); }
+
+.rg-label { display: block; margin: 0 0 .4rem; font-size: .78rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #2c4466; }
+.rg-label i { color: var(--bad); font-style: normal; }
+
+/* chọn vai trò */
+.rg-roles { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-bottom: 1.25rem; }
+.rg-role { position: relative; display: block; cursor: pointer; }
+.rg-role input { position: absolute; opacity: 0; pointer-events: none; }
+.rg-role-card { display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .9rem .75rem; border: 2px solid var(--line); border-radius: 1.1rem; background: #fff; color: var(--muted); text-align: center; transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, color .2s ease, transform .2s ease; }
+.rg-role-card .material-symbols-outlined { font-size: 2rem; }
+.rg-role-card b { font-size: .92rem; color: inherit; }
+.rg-role-card small { font-size: .72rem; line-height: 1.3; color: #8aa0ba; }
+.rg-role:hover .rg-role-card { border-color: #9fc2e4; transform: translateY(-1px); }
+.rg-role input:checked + .rg-role-card { border-color: var(--navy); background: linear-gradient(135deg, #e8f2fb, #fff); color: var(--navy); box-shadow: 0 10px 24px rgba(21,85,154,.18); }
+.rg-role input:checked + .rg-role-card .material-symbols-outlined { color: var(--teal-d); }
+.rg-role input:checked + .rg-role-card small { color: var(--muted); }
+.rg-role input:checked + .rg-role-card::after { content: '✓'; position: absolute; top: .45rem; right: .45rem; width: 1.3rem; height: 1.3rem; border-radius: 50%; background: var(--orange); color: #fff; font-size: .75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.rg-role input:focus-visible + .rg-role-card { outline: 3px solid rgba(0,168,181,.5); outline-offset: 2px; }
+
+/* lưới ô nhập */
+.rg-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.rg-full { grid-column: 1 / -1; }
+@media (max-width: 560px) { .rg-grid { grid-template-columns: minmax(0, 1fr); } }
+.rg[data-role="student"] .rg-employer { display: none; }
+.rg-control { position: relative; }
+.rg-control > .material-symbols-outlined { position: absolute; left: .95rem; top: 50%; transform: translateY(-50%); color: #7d9bbd; pointer-events: none; transition: color .2s ease; }
+.rg-control:focus-within > .material-symbols-outlined { color: var(--navy); }
+.rg .rg-input { display: block; width: 100%; height: 3rem; padding: 0 1rem 0 2.9rem; border: 1.5px solid #c9dcef; border-radius: .9rem; background-color: #f6faff; color: var(--ink); font-family: inherit; font-size: .95rem; box-shadow: none; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.rg .rg-input::placeholder { color: #9db0c7; }
+.rg .rg-input:hover { border-color: #9fc2e4; }
+.rg .rg-input:focus { outline: none; border-color: var(--teal); background-color: #fff; box-shadow: 0 0 0 4px rgba(0,168,181,.16); }
+.rg .rg-input.has-eye { padding-right: 3rem; }
+.rg-eye { position: absolute; right: .5rem; top: 50%; transform: translateY(-50%); width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border: 0; border-radius: .6rem; background: transparent; color: #7d9bbd; cursor: pointer; transition: background-color .2s ease, color .2s ease; }
+.rg-eye:hover { background: #e8f2fb; color: var(--navy); }
+.rg-eye:focus-visible { outline: 3px solid rgba(0,168,181,.5); }
+.rg-eye .material-symbols-outlined { position: static; transform: none; color: inherit; }
+.rg-hint { margin: .4rem 0 0; font-size: .75rem; line-height: 1.45; color: var(--muted); }
+.rg-error { margin: .35rem 0 0; font-size: .78rem; font-weight: 600; color: var(--bad); }
+.rg-alert { display: flex; align-items: flex-start; gap: .5rem; padding: .8rem 1rem; border-radius: 1rem; background: #fef3f2; border: 1px solid #fecdca; color: var(--bad); font-size: .85rem; font-weight: 600; }
+.rg-alert .material-symbols-outlined { flex: none; font-size: 1.15rem; }
+
+.rg-submit { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; height: 3.4rem; margin-top: .25rem; border: 0; border-radius: 1rem; cursor: pointer; font-family: inherit; font-size: 1.05rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, #ff8a3d, #f37021 55%, #d95a10); box-shadow: 0 14px 30px rgba(243,112,33,.36); transition: transform .2s ease, box-shadow .2s ease; }
+.rg-submit:hover { transform: translateY(-2px); box-shadow: 0 18px 36px rgba(243,112,33,.45); }
+.rg-submit:focus-visible { outline: 3px solid rgba(0,168,181,.55); outline-offset: 3px; }
+.rg-or { display: flex; align-items: center; gap: .75rem; margin: 1.5rem 0 1rem; font-size: .75rem; font-weight: 700; letter-spacing: .1em; color: #9db0c7; }
+.rg-or::before, .rg-or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.rg-login { margin: 0; text-align: center; font-size: .92rem; color: var(--muted); }
+.rg-login a { color: var(--navy); font-weight: 800; text-decoration: none; }
+.rg-login a:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: reduce) { .rg * { transition: none !important; } }
+{% endblock %}
+
+{% block body %}
+<div class="rg" id="register-root" data-role="{% if form.role.value == 'employer' %}employer{% else %}student{% endif %}">
+
+  <!-- ============ Trái: thương hiệu ============ -->
+  <aside class="rg-aside" aria-hidden="false">
+    <div class="rg-aside-inner">
+      <a href="{% url 'home' %}" class="rg-brand">
+        <span class="rg-brand-logo"><img src="{% static 'images/logo.jpg' %}" alt="Logo Trường Đại học Kiên Giang"/></span>
+        <span class="rg-brand-text"><b>WEBSITE TÌM KIẾM VIỆC LÀM</b><strong>SINH VIÊN KGU</strong><small>Trường Đại học Kiên Giang</small></span>
+      </a>
+
+      <h2 class="rg-hero">Kết nối tương lai,<br/><span>đón đầu cơ hội</span></h2>
+      <p class="rg-lead">Tạo tài khoản trong một phút để tìm việc làm, thực tập phù hợp với ngành học, hoặc tiếp cận ứng viên tiềm năng.</p>
+
+      <div class="rg-feats">
+        <div class="rg-feat">
+          <span class="rg-feat-ico"><span class="material-symbols-outlined">school</span></span>
+          <div><h3>Dành cho sinh viên</h3><p>Tạo CV trực tuyến, ứng tuyển nhanh và theo dõi từng đơn ngay trên website.</p></div>
+        </div>
+        <div class="rg-feat">
+          <span class="rg-feat-ico"><span class="material-symbols-outlined">business</span></span>
+          <div><h3>Dành cho doanh nghiệp</h3><p>Đăng tin tuyển dụng và tiếp cận hàng ngàn sinh viên chất lượng.</p></div>
+        </div>
+        <div class="rg-feat">
+          <span class="rg-feat-ico"><span class="material-symbols-outlined">verified_user</span></span>
+          <div><h3>Miễn phí &amp; bảo mật</h3><p>Thông tin cá nhân được bảo vệ, đăng ký hoàn toàn miễn phí.</p></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ============ Phải: biểu mẫu ============ -->
+  <main class="rg-main">
+    <div class="rg-card">
+      <a href="{% url 'home' %}" class="rg-back"><span class="material-symbols-outlined">arrow_back</span>Về trang chủ</a>
+      <a href="{% url 'home' %}" class="rg-mobile-brand"><img src="{% static 'images/logo.jpg' %}" alt="Logo KGU"/><span>Website tìm kiếm việc làm <b>sinh viên KGU</b></span></a>
+
+      <h1 class="rg-title">Tạo tài khoản</h1>
+      <p class="rg-sub">Chọn loại tài khoản và điền thông tin cơ bản. Các thông tin khác bạn có thể bổ sung sau trong hồ sơ.</p>
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+
+        <span class="rg-label">Bạn là</span>
+        <div class="rg-roles" role="radiogroup" aria-label="Loại tài khoản">
+          <label class="rg-role">
+            <input type="radio" name="role" value="student" id="role-student" {% if form.role.value != 'employer' %}checked{% endif %}/>
+            <span class="rg-role-card"><span class="material-symbols-outlined">school</span><b>Sinh viên</b><small>Tìm việc &amp; thực tập</small></span>
+          </label>
+          <label class="rg-role">
+            <input type="radio" name="role" value="employer" id="role-employer" {% if form.role.value == 'employer' %}checked{% endif %}/>
+            <span class="rg-role-card"><span class="material-symbols-outlined">business</span><b>Doanh nghiệp</b><small>Đăng tin tuyển dụng</small></span>
+          </label>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="rg-alert" role="alert" style="margin-bottom:1rem"><span class="material-symbols-outlined">error</span><div>{% for error in form.non_field_errors %}<p style="margin:0">{{ error }}</p>{% endfor %}</div></div>
+        {% endif %}
+
+        <div class="rg-grid">
+          <!-- Thông tin doanh nghiệp (chỉ hiện khi chọn Doanh nghiệp) -->
+          <div class="rg-full rg-employer">
+            <label class="rg-label" for="id_company_name">Tên doanh nghiệp <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">apartment</span>{{ form.company_name }}</div>
+            {% for e in form.company_name.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="rg-employer">
+            <label class="rg-label" for="id_industry">Lĩnh vực</label>
+            <div class="rg-control"><span class="material-symbols-outlined">category</span>{{ form.industry }}</div>
+            {% for e in form.industry.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="rg-employer">
+            <label class="rg-label" for="id_address">Địa chỉ</label>
+            <div class="rg-control"><span class="material-symbols-outlined">location_on</span>{{ form.address }}</div>
+            {% for e in form.address.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+
+          <!-- Thông tin chung -->
+          <div>
+            <label class="rg-label" for="id_full_name"><span id="name-label" data-student="Họ và tên" data-employer="Người liên hệ">Họ và tên</span> <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">badge</span>{{ form.full_name }}</div>
+            {% for e in form.full_name.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="rg-label" for="id_phone">Số điện thoại <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">call</span>{{ form.phone }}</div>
+            {% for e in form.phone.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="rg-full">
+            <label class="rg-label" for="id_email">Email <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">mail</span>{{ form.email }}</div>
+            {% for e in form.email.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="rg-label" for="id_password1">Mật khẩu <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">lock</span>{{ form.password1 }}<button type="button" class="rg-eye" id="eye-btn" aria-label="Hiện hoặc ẩn mật khẩu"><span class="material-symbols-outlined" id="eye-icon">visibility</span></button></div>
+            {% for e in form.password1.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div>
+            <label class="rg-label" for="id_password2">Xác nhận mật khẩu <i>*</i></label>
+            <div class="rg-control"><span class="material-symbols-outlined">lock_reset</span>{{ form.password2 }}</div>
+            {% for e in form.password2.errors %}<p class="rg-error">{{ e }}</p>{% endfor %}
+          </div>
+          <p class="rg-hint rg-full" style="margin-top:-.25rem">Mật khẩu tối thiểu 8 ký tự, không quá đơn giản và không chỉ gồm chữ số.</p>
+
+          <div class="rg-full"><button type="submit" class="rg-submit"><span class="material-symbols-outlined">person_add</span>Tạo tài khoản</button></div>
+        </div>
+      </form>
+
+      <div class="rg-or">HOẶC</div>
+      <p class="rg-login">Đã có tài khoản? <a href="{% url 'login' %}">Đăng nhập ngay →</a></p>
+    </div>
+  </main>
+</div>
+
+<script>
+  (function () {
+    var root = document.getElementById('register-root');
+    var nameLabel = document.getElementById('name-label');
+    var company = document.getElementById('id_company_name');
+    function applyRole(role) {
+      root.dataset.role = role;
+      if (nameLabel) { nameLabel.textContent = nameLabel.dataset[role] || nameLabel.textContent; }
+      if (company) { company.required = (role === 'employer'); }
+    }
+    document.querySelectorAll('input[name="role"]').forEach(function (radio) {
+      radio.addEventListener('change', function () { applyRole(radio.value); });
+    });
+    var checked = document.querySelector('input[name="role"]:checked');
+    applyRole(checked ? checked.value : 'student');
+
+    var eye = document.getElementById('eye-btn');
+    var icon = document.getElementById('eye-icon');
+    var pw1 = document.getElementById('id_password1');
+    var pw2 = document.getElementById('id_password2');
+    if (eye && pw1) {
+      pw1.classList.add('has-eye');
+      eye.addEventListener('click', function () {
+        var show = pw1.type === 'password';
+        pw1.type = show ? 'text' : 'password';
+        if (pw2) { pw2.type = show ? 'text' : 'password'; }
+        icon.textContent = show ? 'visibility_off' : 'visibility';
+      });
+    }
+  })();
+</script>
+{% endblock %}

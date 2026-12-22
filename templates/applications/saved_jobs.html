@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Việc đã lưu - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-6 lg:px-12 max-w-6xl mx-auto min-h-screen">
+  <div class="mb-8 pt-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+    <div>
+      <h1 class="text-3xl font-bold text-blue-900">Việc đã lưu</h1>
+      <p class="text-slate-500 mt-1 text-sm">Theo dõi các vị trí bạn quan tâm để ứng tuyển sau</p>
+    </div>
+    <a href="{% url 'home' %}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-md hover:-translate-y-0.5 hover:shadow-lg transition-all text-sm">
+      <span class="material-symbols-outlined text-base">search</span>
+      Tìm thêm việc
+    </a>
+  </div>
+
+  {% if saved_jobs %}
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    {% for saved in saved_jobs %}
+    <div class="bg-white rounded-xl p-5 shadow-sm border border-slate-100 hover:border-blue-200 hover:shadow-md transition-all">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-3 min-w-0">
+          <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-50 to-cyan-50 border border-blue-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {% if saved.job.employer.logo %}<img src="{{ saved.job.employer.logo.url }}" alt="" class="w-full h-full object-contain bg-white"/>{% else %}<span class="material-symbols-outlined text-blue-600">business</span>{% endif %}
+          </div>
+        <div class="min-w-0">
+          <h3 class="text-lg font-bold text-blue-900 truncate">{{ saved.job.title }}</h3>
+          <p class="text-slate-600 text-sm mt-1">{{ saved.job.employer.company_name }}</p>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 mt-3">
+            <span class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">location_on</span>{{ saved.job.location }}
+            </span>
+            <span class="flex items-center gap-1 text-green-600 font-semibold">
+              <span class="material-symbols-outlined text-sm">payments</span>{{ saved.job.get_salary_display }}
+            </span>
+            {% if saved.job.deadline %}
+            <span class="flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">calendar_today</span>{{ saved.job.deadline|date:"d/m/Y" }}
+            </span>
+            {% endif %}
+          </div>
+        </div>
+        </div>
+        <span class="bg-blue-50 text-blue-700 text-xs px-2.5 py-1 rounded-full font-semibold flex-shrink-0">{{ saved.job.get_job_type_display }}</span>
+      </div>
+
+      {% if saved.job.get_skills_list %}
+      <div class="flex flex-wrap gap-1.5 mt-4">
+        {% for skill in saved.job.get_skills_list|slice:":4" %}
+        <span class="bg-slate-100 text-slate-600 text-xs px-2 py-0.5 rounded-full">{{ skill }}</span>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        <a href="{% url 'job_detail' saved.job.pk %}" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-blue-700 text-white rounded-lg text-sm font-semibold hover:bg-blue-800 transition">
+          <span class="material-symbols-outlined text-base">open_in_new</span>
+          Xem chi tiết
+        </a>
+        <form method="post" action="{% url 'toggle_save_job' saved.job.pk %}">
+          {% csrf_token %}
+          <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-orange-50 text-orange-700 rounded-lg text-sm font-semibold hover:bg-orange-100 transition">
+            <span class="material-symbols-outlined text-base">bookmark_remove</span>
+            Bỏ lưu
+          </button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-24 bg-white rounded-2xl shadow-sm border border-slate-100">
+    <div class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-5">
+      <span class="material-symbols-outlined text-4xl text-slate-300">bookmark</span>
+    </div>
+    <h3 class="text-xl font-bold text-slate-700 mb-2">Chưa lưu việc nào</h3>
+    <p class="text-slate-500 mb-6">Lưu những công việc phù hợp để quay lại ứng tuyển sau.</p>
+    <a href="{% url 'home' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+      <span class="material-symbols-outlined text-base">search</span>
+      Tìm việc làm
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

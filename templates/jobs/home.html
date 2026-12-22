@@ -1,0 +1,1785 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Trang chủ - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+  @keyframes homeAurora {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-24px, 18px, 0) scale(1.08); }
+  }
+  @keyframes homeCardShine {
+    0% { transform: translateX(-140%) skewX(-18deg); }
+    100% { transform: translateX(240%) skewX(-18deg); }
+  }
+  @keyframes heroCardFloat {
+    0%, 100% { transform: translateY(0) rotate(-1deg); }
+    50% { transform: translateY(-10px) rotate(.3deg); }
+  }
+  @keyframes heroNoteFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .home-hero {
+    background:
+      linear-gradient(rgba(109,53,212,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(109,53,212,.04) 1px, transparent 1px),
+      radial-gradient(circle at 85% 12%, rgba(0,168,181,.46), transparent 28rem),
+      linear-gradient(135deg, #e0f7fa 0%, #f4f8fc 52%, #e8dcff 100%) !important;
+    background-size: 38px 38px, 38px 38px, auto, auto !important;
+  }
+  .home-hero::before { animation: homeAurora 10s ease-in-out infinite !important; }
+  .home-hero-copy {
+    position: relative;
+    padding: clamp(1.4rem, 3vw, 2.4rem);
+    background:
+      radial-gradient(circle at 100% 0%, rgba(0,168,181,.18), transparent 15rem),
+      rgba(255,255,255,.90);
+    border: 1px solid rgba(174,145,222,.72);
+    border-radius: 30px;
+    box-shadow: 0 28px 70px rgba(10,37,68,.17), inset 0 1px 0 rgba(255,255,255,.9);
+    backdrop-filter: blur(18px);
+  }
+  /* Thanh màu mép trên: phủ cả thẻ rồi cắt còn 5px đầu bằng mask => tự bo theo góc thẻ, không lòi ra ngoài */
+  .home-hero-copy::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #15559a 0%, #00a8b5 60%, #f37021 100%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0, #000 5px, transparent 5px);
+    mask-image: linear-gradient(to bottom, #000 0, #000 5px, transparent 5px);
+    pointer-events: none;
+  }
+  .home-hero-copy .hero-kicker {
+    margin-bottom: 1.25rem !important;
+    background: #f0e8ff !important;
+  }
+  .home-hero-copy .hero-heading {
+    font-size: clamp(3rem, 5.3vw, 4.85rem) !important;
+    line-height: .96 !important;
+  }
+  .home-hero-copy > p { margin-bottom: 1.6rem !important; }
+  .home-hero .hero-showcase {
+    transform: rotate(1deg);
+    transition: transform .55s cubic-bezier(.2,.8,.2,1), box-shadow .55s ease;
+  }
+  .home-hero .hero-showcase:hover {
+    transform: rotate(0deg) translateY(-8px);
+    box-shadow: 0 36px 90px rgba(10,37,68,.28);
+  }
+  .hero-visual-stage {
+    display: grid;
+    min-height: 430px;
+    place-items: center;
+    position: relative;
+    isolation: isolate;
+  }
+  .hero-visual-stage::before,
+  .hero-visual-stage::after {
+    content: "";
+    position: absolute;
+    border-radius: 999px;
+    pointer-events: none;
+    z-index: -1;
+  }
+  .hero-visual-stage::before {
+    width: 360px;
+    height: 360px;
+    background: rgba(139,92,246,.16);
+    filter: blur(2px);
+  }
+  .hero-visual-stage::after {
+    width: 230px;
+    height: 230px;
+    right: 1rem;
+    bottom: 1rem;
+    border: 1px solid rgba(21,85,154,.15);
+    background: rgba(255,255,255,.20);
+  }
+  .home-hero .hero-main-card {
+    width: min(100%, 460px);
+    min-height: 330px;
+    padding: 1.6rem !important;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(0,168,181,.20), transparent 15rem),
+      #fff !important;
+    border: 1px solid #cfe0f0 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 28px 70px rgba(10,37,68,.22), 0 4px 12px rgba(10,37,68,.08) !important;
+    animation: heroCardFloat 6s ease-in-out infinite !important;
+    overflow: hidden;
+  }
+  .home-hero .hero-main-card:hover {
+    animation-play-state: paused !important;
+    transform: translateY(-8px) rotate(0deg) !important;
+  }
+  .hero-card-topline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.15rem;
+  }
+  .hero-card-label {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .38rem .7rem;
+    color: #15559a;
+    background: #e0f7fa;
+    border: 1px solid #b9ddf7;
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+  }
+  .hero-card-match {
+    color: #756985;
+    font-size: .72rem;
+    font-weight: 700;
+  }
+  .home-hero .hero-card-header {
+    margin-bottom: 1rem !important;
+  }
+  .home-hero .hero-showcase-icon {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 16px;
+  }
+  .hero-card-title {
+    color: #0a2544 !important;
+    font-size: 1.12rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .hero-card-company {
+    margin-top: .18rem;
+    color: #716680 !important;
+    font-size: .83rem;
+  }
+  .hero-card-description {
+    margin-bottom: 1rem;
+    padding: .8rem .9rem;
+    color: #554b65;
+    background: #f0f7fd;
+    border: 1px solid #cfe0f0;
+    border-radius: 13px;
+    font-size: .82rem;
+    line-height: 1.55;
+  }
+  .hero-card-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin-bottom: 1rem;
+  }
+  .hero-card-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #cfe0f0;
+  }
+  .hero-card-salary-label {
+    color: #8a7f98;
+    font-size: .68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .hero-card-salary {
+    color: #f37021;
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .hero-card-open {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    padding: .65rem .85rem;
+    color: #fff;
+    background: linear-gradient(135deg, #15559a, #00a8b5);
+    border-radius: 11px;
+    font-size: .76rem;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(21,85,154,.24);
+  }
+  .home-hero .hero-floating-note {
+    position: static !important;
+    padding: .72rem .85rem !important;
+    background: rgba(255,255,255,.94) !important;
+    border: 1px solid #d9c9f1 !important;
+    border-radius: 15px !important;
+    box-shadow: 0 16px 38px rgba(10,37,68,.16) !important;
+    backdrop-filter: blur(14px);
+    animation: none !important;
+    z-index: 3;
+  }
+  .hero-note-row {
+    display: grid;
+    width: min(100%, 520px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .75rem;
+    margin-top: 1rem;
+  }
+  .hero-note-row .hero-floating-note {
+    min-width: 0;
+  }
+  .hero-note-icon {
+    display: grid;
+    width: 2rem;
+    height: 2rem;
+    place-items: center;
+    color: #15559a;
+    background: #e0f7fa;
+    border-radius: 999px;
+  }
+  .hero-note-title {
+    color: #392c4d !important;
+    font-size: .75rem;
+    font-weight: 800;
+  }
+  .hero-note-subtitle {
+    color: #81758f !important;
+    font-size: .68rem;
+  }
+  .home-hero .hero-primary-action {
+    min-height: 3.25rem;
+    color: #fff !important;
+    background: linear-gradient(135deg, #f37021 0%, #ff893b 100%) !important;
+    border: 1px solid rgba(243,112,33,.3);
+    box-shadow: 0 14px 30px rgba(243,112,33,.35) !important;
+    border-radius: 14px !important;
+    font-weight: 800 !important;
+  }
+  .home-hero .hero-primary-action:hover {
+    background: linear-gradient(135deg, #d95a10 0%, #f37021 100%) !important;
+    box-shadow: 0 18px 40px rgba(243,112,33,.45) !important;
+    transform: translateY(-2px) !important;
+  }
+  .home-hero .hero-stat {
+    padding: .25rem .9rem !important;
+    background: transparent !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    transform: none !important;
+  }
+  .home-hero .hero-stat:hover {
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+  }
+  .home-hero-stats {
+    margin-top: 1.75rem !important;
+    gap: 0 !important;
+  }
+  .home-hero-stats .hero-stat + .hero-stat {
+    border-left: 1px solid #d7c8ed !important;
+  }
+  .career-chat-launcher {
+    position: fixed;
+    right: 1.4rem;
+    bottom: 1.4rem;
+    display: inline-flex;
+    z-index: 80;
+    min-height: 3.7rem;
+    align-items: center;
+    gap: .65rem;
+    padding: .72rem 1rem .72rem .72rem;
+    color: #fff;
+    background: linear-gradient(135deg, #0d3d70, #00a8b5);
+    border: 1px solid rgba(255,255,255,.20);
+    border-radius: 999px;
+    box-shadow: 0 18px 45px rgba(54,20,112,.34);
+    font-size: .82rem;
+    font-weight: 800;
+    transition: transform .28s ease, box-shadow .28s ease;
+  }
+  .career-chat-launcher:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 24px 55px rgba(54,20,112,.42);
+  }
+  .career-chat-launcher-icon {
+    display: grid;
+    width: 2.3rem;
+    height: 2.3rem;
+    place-items: center;
+    color: #15559a;
+    background: #fff;
+    border-radius: 999px;
+  }
+  .career-chat {
+    position: fixed;
+    right: 1.4rem;
+    bottom: 6.15rem;
+    display: flex;
+    z-index: 90;
+    width: min(390px, calc(100vw - 2rem));
+    max-height: min(650px, calc(100vh - 8rem));
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+    border: 1px solid #cfe0f0;
+    border-radius: 24px;
+    box-shadow: 0 28px 80px rgba(27,8,66,.30);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(18px) scale(.96);
+    transform-origin: bottom right;
+    transition: opacity .25s ease, transform .32s cubic-bezier(.2,.8,.2,1);
+  }
+  .career-chat.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+  }
+  .career-chat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.1rem;
+    color: #fff;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(196,167,255,.35), transparent 12rem),
+      linear-gradient(135deg, #0a2544, #15559a);
+  }
+  .career-chat-avatar {
+    display: grid;
+    width: 2.55rem;
+    height: 2.55rem;
+    place-items: center;
+    color: #15559a;
+    background: #fff;
+    border-radius: 13px;
+  }
+  .career-chat-header-actions {
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+  }
+  .career-chat-reset,
+  .career-chat-close {
+    display: grid;
+    width: 2.15rem;
+    height: 2.15rem;
+    place-items: center;
+    color: #e9ddff;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 10px;
+  }
+  .career-chat-reset:hover,
+  .career-chat-close:hover { background: rgba(255,255,255,.18); }
+  .career-chat-context {
+    display: none;
+    flex-wrap: wrap;
+    gap: .4rem;
+    max-height: 6.5rem;
+    padding: .7rem 1.25rem .75rem 1rem;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    background: #f0f7fd;
+    border-bottom: 1px solid #e2d6f2;
+  }
+  .career-chat-context.has-items { display: flex; }
+  .career-chat-context span {
+    flex: 0 1 auto;
+    max-width: 100%;
+    padding: .35rem .55rem;
+    color: #15559a;
+    background: #fff;
+    border: 1px solid #cfe0f0;
+    border-radius: 999px;
+    font-size: .64rem;
+    font-weight: 700;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .career-chat-messages {
+    display: flex;
+    min-height: 240px;
+    flex: 1;
+    flex-direction: column;
+    gap: .75rem;
+    padding: 1rem;
+    overflow-y: auto;
+    background:
+      linear-gradient(rgba(109,53,212,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(109,53,212,.035) 1px, transparent 1px),
+      #f8fafc;
+    background-size: 28px 28px;
+  }
+  .career-chat-message {
+    max-width: 88%;
+    padding: .75rem .85rem;
+    border-radius: 16px;
+    font-size: .8rem;
+    line-height: 1.55;
+  }
+  .career-chat-message.bot {
+    align-self: flex-start;
+    color: #483b59;
+    background: #fff;
+    border: 1px solid #cfe0f0;
+    border-bottom-left-radius: 5px;
+    box-shadow: 0 7px 18px rgba(10,37,68,.07);
+  }
+  .career-chat-message.user {
+    align-self: flex-end;
+    color: #fff;
+    background: linear-gradient(135deg, #15559a, #00a8b5);
+    border-bottom-right-radius: 5px;
+  }
+  .career-chat-message.is-loading { color: #786b88; }
+  .career-chat-job-list {
+    display: grid;
+    gap: .55rem;
+    width: 100%;
+  }
+  .career-chat-job {
+    display: block;
+    position: relative;
+    padding: .75rem .8rem;
+    color: #4b3d5e;
+    background: #fff;
+    border: 1px solid #cfe0f0;
+    border-radius: 14px;
+    box-shadow: 0 7px 18px rgba(10,37,68,.07);
+    transition: transform .22s ease, border-color .22s ease;
+  }
+  .career-chat-job:hover {
+    border-color: #9f7bdb;
+    transform: translateY(-2px);
+  }
+  .career-chat-job strong {
+    display: block;
+    padding-right: 3.3rem;
+    color: #0a2544;
+    font-size: .8rem;
+  }
+  .career-chat-job span {
+    display: block;
+    margin-top: .2rem;
+    color: #786d86;
+    font-size: .7rem;
+    line-height: 1.45;
+  }
+  .career-chat-match {
+    position: absolute;
+    top: .68rem;
+    right: .68rem;
+    padding: .25rem .42rem;
+    color: #fff !important;
+    background: linear-gradient(135deg, #15559a, #00a8b5);
+    border-radius: 999px;
+    font-size: .61rem !important;
+    font-weight: 800;
+  }
+  .career-chat-reasons {
+    display: grid;
+    gap: .2rem;
+    margin-top: .5rem;
+    padding-top: .5rem;
+    border-top: 1px solid #ece4f5;
+  }
+  .career-chat-reason {
+    display: flex !important;
+    align-items: flex-start;
+    gap: .3rem;
+    margin-top: 0 !important;
+    color: #625572 !important;
+    font-size: .66rem !important;
+  }
+  .career-chat-reason::before {
+    content: "✓";
+    color: #16a34a;
+    font-weight: 900;
+  }
+  .career-chat-skills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .3rem;
+    margin-top: .55rem;
+  }
+  .career-chat-skill {
+    display: inline-flex !important;
+    margin: 0 !important;
+    padding: .25rem .4rem;
+    color: #15559a !important;
+    background: #e0effb;
+    border-radius: 999px;
+    font-size: .61rem !important;
+    font-weight: 700;
+  }
+  .career-chat-quick {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    padding: .75rem 1rem 0;
+    overflow: visible;
+    background: #fff;
+  }
+  .career-chat-quick button {
+    flex: 0 1 auto;
+    padding: .48rem .65rem;
+    color: #15559a;
+    background: #e0effb;
+    border: 1px solid #dacaf0;
+    border-radius: 999px;
+    font-size: .68rem;
+    font-weight: 700;
+  }
+  .career-chat-form {
+    display: flex;
+    gap: .55rem;
+    padding: .75rem 1rem 1rem;
+    background: #fff;
+  }
+  .career-chat-input {
+    min-width: 0;
+    flex: 1;
+    padding: .75rem .85rem;
+    color: #3d304e;
+    background: #f0f7fd;
+    border: 1.5px solid #b9ddf7;
+    border-radius: 13px;
+    outline: none;
+  }
+  .career-chat-input:focus {
+    border-color: #00a8b5;
+    box-shadow: 0 0 0 3px rgba(21,85,154,.11);
+  }
+  .career-chat-send {
+    display: grid;
+    width: 2.8rem;
+    flex: 0 0 auto;
+    place-items: center;
+    color: #fff;
+    background: linear-gradient(135deg, #15559a, #00a8b5);
+    border-radius: 13px;
+  }
+  .home-search-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 12% 10%, rgba(0,168,181,.24), transparent 24rem),
+      radial-gradient(circle at 92% 84%, rgba(21,85,154,.30), transparent 25rem),
+      linear-gradient(135deg, #0a2544 0%, #0a2544 48%, #12447d 100%) !important;
+    border-color: rgba(255,255,255,.08) !important;
+  }
+  .home-search-section::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: .22;
+    background-image:
+      linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px);
+    background-size: 42px 42px;
+  }
+  .home-search-panel {
+    position: relative;
+    padding: 1.15rem !important;
+    background: rgba(255,255,255,.97) !important;
+    border: 1px solid #b9ddf7 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 18px 45px rgba(78,35,162,.14) !important;
+    overflow: hidden;
+  }
+  .employer-map-shell {
+    display: grid;
+    grid-template-columns: minmax(260px, .82fr) minmax(0, 1.45fr);
+    gap: 1.25rem;
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 26px;
+    background: rgba(21,8,45,.38);
+    box-shadow: 0 24px 70px rgba(12,4,28,.28);
+    backdrop-filter: blur(16px);
+  }
+  .employer-map-copy {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    padding: .45rem .25rem .45rem .35rem;
+  }
+  .employer-map-kicker {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: .4rem;
+    padding: .42rem .7rem;
+    color: #e9ddff;
+    background: rgba(255,255,255,.10);
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 999px;
+    font-size: .72rem;
+    font-weight: 800;
+  }
+  .employer-map-title {
+    margin-top: 1rem;
+    color: #fff;
+    font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -.035em;
+  }
+  .employer-map-description {
+    margin-top: .65rem;
+    color: #d9ccef;
+    font-size: .88rem;
+    line-height: 1.65;
+  }
+  .map-company-list {
+    display: grid;
+    gap: .55rem;
+    margin-top: 1.15rem;
+  }
+  .map-company-option {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: .7rem;
+    padding: .72rem .8rem;
+    color: #e9e0f7;
+    text-align: left;
+    background: rgba(255,255,255,.06);
+    border: 1px solid rgba(255,255,255,.10);
+    border-radius: 14px;
+    transition: transform .25s ease, background .25s ease, border-color .25s ease;
+  }
+  .map-company-option:hover,
+  .map-company-option.is-active {
+    color: #0a2544;
+    background: #fff;
+    border-color: #fff;
+    transform: translateX(4px);
+  }
+  .map-company-icon {
+    display: grid;
+    width: 2.15rem;
+    height: 2.15rem;
+    flex: 0 0 auto;
+    place-items: center;
+    color: #15559a;
+    background: #e0f7fa;
+    border-radius: 10px;
+  }
+  .map-company-name {
+    display: block;
+    overflow: hidden;
+    font-size: .78rem;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .map-company-address {
+    display: block;
+    overflow: hidden;
+    margin-top: .1rem;
+    color: #bcadd3;
+    font-size: .68rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .map-company-option:hover .map-company-address,
+  .map-company-option.is-active .map-company-address { color: #786b88; }
+  .employer-map-view {
+    min-width: 0;
+    overflow: hidden;
+    background: #f4f0fb;
+    border: 4px solid rgba(255,255,255,.92);
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(10,3,24,.28);
+  }
+  .employer-map-frame {
+    display: block;
+    width: 100%;
+    height: 390px;
+    border: 0;
+  }
+  .employer-map-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: .85rem 1rem;
+    color: #433754;
+    background: #fff;
+    border-top: 1px solid #e2d8f0;
+  }
+  .employer-map-current {
+    min-width: 0;
+  }
+  .employer-map-current strong,
+  .employer-map-current span {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .employer-map-current strong { color: #0a2544; font-size: .84rem; }
+  .employer-map-current span { color: #7a6f88; font-size: .72rem; }
+  .employer-directions {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .4rem;
+    padding: .65rem .82rem;
+    color: #fff !important;
+    background: linear-gradient(135deg, #15559a, #00a8b5);
+    border-radius: 11px;
+    font-size: .75rem;
+    font-weight: 800;
+    box-shadow: 0 8px 20px rgba(21,85,154,.24);
+  }
+  .home-search-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: linear-gradient(90deg, #15559a, #2372c8, #f37021);
+  }
+  .home-search-grid .search-field {
+    position: relative;
+    transition: transform .25s ease;
+  }
+  .home-search-grid .search-field:focus-within { transform: translateY(-2px); }
+  .home-search-grid .input-modern {
+    min-height: 48px;
+    background: #f0f7fd !important;
+    border: 1.5px solid #c9b8eb !important;
+  }
+  .home-search-button {
+    min-height: 48px;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .home-jobs-wrap {
+    max-width: none !important;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(139,92,246,.12), transparent 28rem),
+      linear-gradient(180deg, #f8fafc 0%, #f1ebff 100%) !important;
+  }
+  .home-jobs-inner { max-width: 80rem; margin-inline: auto; }
+  .home-jobs-heading {
+    padding: 1rem 1.15rem;
+    border: 1px solid #cfe0f0;
+    border-radius: 18px;
+    background: rgba(255,255,255,.9);
+    box-shadow: 0 10px 26px rgba(10,37,68,.06);
+    backdrop-filter: blur(12px);
+  }
+  .home-stats-band {
+    color: #fff;
+    background:
+      linear-gradient(rgba(255,255,255,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.055) 1px, transparent 1px),
+      radial-gradient(circle at 15% 20%, rgba(0,168,181,.28), transparent 28rem),
+      radial-gradient(circle at 85% 80%, rgba(243,112,33,.18), transparent 24rem),
+      linear-gradient(135deg, #0a2544 0%, #15559a 100%) !important;
+    background-size: 40px 40px, 40px 40px, auto, auto, auto;
+  }
+  .home-stats-band .counter { color: #fff !important; }
+  .home-stats-band .stats-label { color: #cfe0f0; }
+  .home-site-footer {
+    color: #fff;
+    background:
+      radial-gradient(circle at 85% 10%, rgba(0,168,181,.18), transparent 24rem),
+      #0a2544 !important;
+  }
+  .home-contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    color: #cbd5e1;
+    border-radius: .5rem;
+    transition: color .2s ease, transform .2s ease;
+  }
+  .home-contact-link:hover,
+  .home-contact-link:focus-visible {
+    color: #fff;
+    transform: translateX(3px);
+    outline: none;
+  }
+  .home-contact-link:focus-visible {
+    box-shadow: 0 0 0 3px rgba(0,168,181,.35);
+  }
+  #jobs-container { align-items: stretch; }
+  #jobs-container .home-job-card {
+    display: flex !important;
+    min-height: 360px;
+    flex-direction: column;
+    position: relative;
+    isolation: isolate;
+    padding: 1.4rem !important;
+    color: #302744;
+    background:
+      radial-gradient(circle at 100% 0%, rgba(0,168,181,.17), transparent 13rem),
+      #fff !important;
+    border: 1px solid #cfe0f0 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 12px 30px rgba(70,31,145,.11), 0 2px 6px rgba(70,31,145,.05) !important;
+    overflow: hidden;
+    opacity: 1;
+    transform: translateY(0);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1), box-shadow .45s ease, border-color .35s ease !important;
+  }
+  #jobs-container .home-job-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    width: 100%;
+    height: 5px;
+    opacity: 1;
+    background: linear-gradient(90deg, #15559a, #2372c8, #f37021) !important;
+    z-index: 2;
+  }
+  #jobs-container .home-job-card::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -45%;
+    width: 28%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.72), transparent);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+  #jobs-container .home-job-card:hover {
+    transform: translateY(-9px) !important;
+    border-color: #9f7bdb !important;
+    box-shadow: 0 24px 55px rgba(10,37,68,.20), 0 5px 14px rgba(10,37,68,.08) !important;
+  }
+  #jobs-container .home-job-card:hover::after {
+    opacity: 1;
+    animation: homeCardShine .8s ease both;
+  }
+  .home-job-card > * { position: relative; z-index: 2; }
+  .home-job-title { color: #0a2544 !important; font-size: 1.05rem; line-height: 1.3; }
+  .home-job-summary {
+    padding: .8rem .9rem;
+    color: #554b65 !important;
+    background: #f0f7fd;
+    border: 1px solid #cfe0f0;
+    border-radius: 12px;
+  }
+  .home-job-meta { padding-bottom: .85rem; border-bottom: 1px solid #e6dcf4; }
+  .home-job-skills { min-height: 28px; }
+  .home-job-footer { margin-top: auto; padding-top: 1rem; }
+  #jobs-container .home-job-action {
+    display: inline-flex !important;
+    width: 100%;
+    min-height: 44px;
+    margin-top: auto;
+    align-items: center;
+    justify-content: center;
+    gap: .45rem;
+    color: #fff !important;
+    background: linear-gradient(135deg, #15559a, #00a8b5) !important;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 12px;
+    box-shadow: 0 9px 22px rgba(21,85,154,.24);
+    opacity: 1 !important;
+    transition: transform .28s ease, box-shadow .28s ease, filter .28s ease !important;
+  }
+  #jobs-container .home-job-action:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.06);
+    box-shadow: 0 14px 30px rgba(21,85,154,.32);
+  }
+  html.home-motion-enabled .home-motion-item { opacity: 0; transform: translateY(24px) scale(.985); }
+  html.home-motion-enabled .home-motion-item.is-visible {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition: opacity .65s ease var(--motion-delay, 0ms), transform .75s cubic-bezier(.2,.75,.2,1) var(--motion-delay, 0ms);
+  }
+  @media (max-width: 767px) {
+    .home-hero {
+      padding-top: 6.5rem !important;
+      padding-bottom: 4rem !important;
+    }
+    .home-hero-layout { gap: 2.5rem !important; }
+    .home-hero .hero-heading {
+      font-size: clamp(2.85rem, 14vw, 4rem) !important;
+      line-height: .98 !important;
+    }
+    .home-hero-copy {
+      padding: 1.35rem;
+      border-radius: 24px;
+    }
+    .hero-visual-stage { min-height: 390px; }
+    .home-hero .hero-main-card {
+      width: min(100%, 440px);
+      padding: 1.25rem !important;
+    }
+    .hero-note-row { grid-template-columns: 1fr; }
+    .home-search-section { padding-block: 2.5rem !important; }
+    .employer-map-shell {
+      grid-template-columns: 1fr;
+      padding: .85rem;
+    }
+    .employer-map-copy { padding: .35rem; }
+    .map-company-list {
+      display: flex;
+      margin-inline: -.35rem;
+      padding: 0 .35rem .3rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+    }
+    .map-company-option {
+      min-width: 225px;
+      scroll-snap-align: start;
+    }
+    .map-company-option:hover,
+    .map-company-option.is-active { transform: translateY(-2px); }
+    .employer-map-frame { height: 315px; }
+    .employer-map-footer { align-items: flex-start; flex-direction: column; }
+    .employer-directions { width: 100%; justify-content: center; }
+    .career-chat {
+      right: 1rem;
+      bottom: 5.7rem;
+      max-height: calc(100vh - 7rem);
+    }
+    .career-chat-launcher {
+      right: 1rem;
+      bottom: 1rem;
+      padding-right: .72rem;
+    }
+    .career-chat-launcher-label { display: none; }
+    #jobs-container .home-job-card { min-height: auto; }
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .home-hero {
+      padding: 7rem 1.5rem 4.5rem !important;
+    }
+    .home-hero-layout {
+      grid-template-columns: minmax(0, .92fr) minmax(330px, 1.08fr) !important;
+      gap: 1.5rem !important;
+    }
+    .home-hero .hero-heading {
+      font-size: clamp(3.15rem, 6.4vw, 4rem) !important;
+      line-height: .98 !important;
+    }
+    .home-hero-copy > p {
+      font-size: .98rem !important;
+      line-height: 1.65 !important;
+    }
+    .home-hero .hero-stat { padding: .25rem .55rem !important; }
+    .hero-visual-stage { min-height: 410px; }
+    .home-hero .hero-main-card {
+      width: 100%;
+      min-height: 0;
+      padding: 1.25rem !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-hero::before,
+    .home-hero::after,
+    .home-hero .animate-float,
+    .home-hero .hero-main-card,
+    .home-hero .hero-floating-note { animation: none !important; }
+    html.home-motion-enabled .home-motion-item { opacity: 1; transform: none; transition: none; }
+  }
+{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+<script>
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.documentElement.classList.add('home-motion-enabled');
+  }
+</script>
+
+<!-- Hero Section -->
+<section class="hero-bg home-hero pt-10 md:pt-14 pb-20 px-6 lg:px-12 relative overflow-hidden">
+  <!-- Background Logo Watermark WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU -->
+  <div class="hero-watermark-logo -right-8 lg:right-4 top-1/2 -translate-y-1/2 w-[320px] md:w-[460px] lg:w-[560px]">
+    <img src="{% static 'images/logo.jpg' %}" alt="WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU Logo" class="w-full h-auto object-contain transform rotate-[-8deg] rounded-3xl"/>
+  </div>
+
+  <div class="max-w-7xl mx-auto relative z-10">
+    <div class="home-hero-layout grid md:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <!-- Left Content -->
+      <div class="home-hero-copy">
+        <div class="hero-kicker inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold mb-6 animate-fade-down">
+          <span class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>
+          {{ total_jobs }}+ việc làm đang tuyển
+        </div>
+        <h1 class="hero-heading text-5xl lg:text-6xl font-extrabold leading-tight mb-6 animate-fade-up">
+          <span class="shimmer-text">Tìm cơ hội</span><br/>
+          <span class="shimmer-text">sự nghiệp</span><br/>
+          <span class="shimmer-text">tại KGU</span>
+        </h1>
+        <p class="text-lg text-slate-600 mb-8 leading-relaxed animate-fade-up delay-200">
+          Kết nối trực tiếp với các công ty hàng đầu. Khám phá hàng ngàn cơ hội thực tập, việc làm phù hợp với ngành học tại Đại học Kiên Giang.
+        </p>
+        <div class="flex flex-wrap gap-4 animate-fade-up delay-300">
+          <a href="#jobs-list-section" class="hero-primary-action inline-flex items-center gap-2 text-base px-8 py-3.5 rounded-xl font-bold text-white hover:-translate-y-0.5 transition-all shadow-lg hover:shadow-xl">
+            <span class="material-symbols-outlined">work</span> Xem việc làm ngay
+            <span class="material-symbols-outlined text-sm">arrow_downward</span>
+          </a>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="home-hero-stats grid grid-cols-3 gap-4 mt-10 animate-fade-up delay-400">
+          <div class="hero-stat">
+            <p class="text-2xl font-bold text-blue-900 counter" data-target="{{ total_students }}">0</p>
+            <p class="text-xs text-slate-500 mt-1">Sinh viên</p>
+          </div>
+          <div class="hero-stat">
+            <p class="text-2xl font-bold text-blue-900 counter" data-target="{{ total_employers }}">0</p>
+            <p class="text-xs text-slate-500 mt-1">Công ty</p>
+          </div>
+          <div class="hero-stat">
+            <p class="text-2xl font-bold text-blue-900 counter" data-target="{{ total_jobs }}">0</p>
+            <p class="text-xs text-slate-500 mt-1">Việc làm</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Illustration -->
+      <div class="hero-visual block animate-fade-left delay-300">
+        <div class="hero-visual-stage">
+          <!-- Logo background mờ trang trí phía sau card -->
+          <div class="absolute inset-0 flex items-center justify-center pointer-events-none z-0 opacity-15 select-none">
+            <img src="{% static 'images/logo.jpg' %}" alt="WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU Logo Background" class="w-[360px] max-w-[85%] object-contain filter drop-shadow-xl rounded-2xl"/>
+          </div>
+
+          <!-- Main card -->
+          <div class="hero-showcase hero-main-card relative z-10">
+            <div class="hero-card-topline">
+              <span class="hero-card-label">
+                <span class="material-symbols-outlined text-sm">auto_awesome</span>
+                Gợi ý nổi bật
+              </span>
+              <span class="hero-card-match">Phù hợp 92%</span>
+            </div>
+
+            <div class="hero-card-header flex items-center gap-4">
+              <div class="hero-showcase-icon w-14 h-14 rounded-xl flex items-center justify-center">
+                <span class="material-symbols-outlined text-white text-2xl">work</span>
+              </div>
+              <div>
+                <p class="hero-card-title">Lập trình viên Python</p>
+                <p class="hero-card-company">FPT Software · Hà Nội</p>
+              </div>
+            </div>
+
+            <p class="hero-card-description">
+              Cơ hội dành cho sinh viên yêu thích phát triển web và hệ thống backend hiện đại.
+            </p>
+
+            <div class="hero-card-skills">
+              <span class="badge badge-blue">Python</span>
+              <span class="badge badge-blue">Django</span>
+              <span class="badge badge-blue">SQL</span>
+            </div>
+
+            <div class="hero-card-bottom">
+              <div>
+                <p class="hero-card-salary-label">Mức lương</p>
+                <p class="hero-card-salary">15 - 25M/tháng</p>
+              </div>
+              <a href="#jobs-list-section" class="hero-card-open cursor-pointer hover:scale-105 transition-all inline-flex items-center gap-1.5" title="Xem danh sách việc làm bên dưới">
+                <span>Xem việc làm</span>
+                <span class="material-symbols-outlined text-base">arrow_downward</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-note-row">
+            <div class="floating-note hero-floating-note hero-success-note">
+              <div class="flex items-center gap-2">
+                <div class="hero-note-icon">
+                  <span class="material-symbols-outlined text-base">check_circle</span>
+                </div>
+                <div>
+                  <p class="hero-note-title">Ứng tuyển thành công!</p>
+                  <p class="hero-note-subtitle">2 phút trước</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="floating-note hero-floating-note hero-growth-note">
+              <div class="flex items-center gap-2">
+                <div class="hero-note-icon">
+                  <span class="material-symbols-outlined text-base">trending_up</span>
+                </div>
+                <div>
+                  <p class="hero-note-title">+42 việc mới</p>
+                  <p class="hero-note-subtitle">tuần này</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Search Section -->
+<section class="search-dock home-search-section py-12 border-b" id="jobs">
+<div class="max-w-7xl mx-auto px-6 lg:px-12">
+  <form method="get" class="search-panel home-search-panel home-motion-item flex flex-col gap-3" id="search-form">
+    <div class="flex items-center justify-between gap-4 flex-wrap mb-1">
+      <div class="flex items-center gap-3">
+        <span class="grid place-items-center w-10 h-10 rounded-xl text-white bg-gradient-to-br from-blue-700 to-cyan-500 shadow-md">
+          <span class="material-symbols-outlined">manage_search</span>
+        </span>
+        <div>
+          <h2 class="text-base font-extrabold text-blue-900">Tìm công việc phù hợp</h2>
+          <p class="text-xs text-slate-500">Lọc nhanh theo vị trí, địa điểm và hình thức làm việc</p>
+        </div>
+      </div>
+      <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold">
+        <span class="material-symbols-outlined text-sm">work</span>
+        {{ jobs.paginator.count }} cơ hội
+      </span>
+    </div>
+    <div class="home-search-grid grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div class="search-field">
+        <span class="material-symbols-outlined absolute left-3 top-3.5 text-slate-400 text-lg">search</span>
+        <input name="q" value="{{ query }}" class="input-modern pl-10" placeholder="Chức vụ, kỹ năng, công ty..." autocomplete="off"/>
+      </div>
+      <div class="search-field">
+        <span class="material-symbols-outlined absolute left-3 top-3.5 text-slate-400 text-lg">location_on</span>
+        <input name="location" value="{{ location }}" class="input-modern pl-10" placeholder="Địa điểm..." autocomplete="off"/>
+      </div>
+      <div class="search-field">
+        <span class="material-symbols-outlined absolute left-3 top-3.5 text-slate-400 text-lg">work</span>
+        <select name="job_type" class="input-modern pl-10">
+          <option value="">Tất cả loại</option>
+          <option value="fulltime" {% if job_type == 'fulltime' %}selected{% endif %}>Toàn thời gian</option>
+          <option value="parttime" {% if job_type == 'parttime' %}selected{% endif %}>Bán thời gian</option>
+          <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Thực tập</option>
+          <option value="remote" {% if job_type == 'remote' %}selected{% endif %}>Làm từ xa</option>
+        </select>
+      </div>
+    </div>
+    <div class="flex items-center justify-between gap-3 flex-wrap">
+      <p class="text-sm text-slate-500" id="search-status">
+        {% if query or location or job_type %}
+          Kết quả cho <strong>"{{ query }}{{ location|default:'' }}{{ job_type|default:'' }}"</strong> — <strong id="result-count">{{ jobs.paginator.count }}</strong> việc làm
+        {% else %}
+          Hiển thị <strong>{{ jobs.paginator.count }}</strong> việc làm mới nhất
+        {% endif %}
+      </p>
+      <div class="flex gap-2">
+        <button type="submit" class="home-search-button btn-primary flex items-center gap-2 text-sm px-5 py-2.5" id="search-btn">
+          <span class="material-symbols-outlined text-base">search</span> Tìm kiếm
+        </button>
+        {% if query or location or job_type %}
+        <a href="{% url 'home' %}" class="flex items-center gap-1 px-4 py-2.5 bg-slate-100 text-slate-600 rounded-xl text-sm font-medium hover:bg-slate-200 transition-all">
+          <span class="material-symbols-outlined text-base">close</span> Xóa
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  {% if map_employers %}
+  <div class="employer-map-shell home-motion-item" id="employer-map-panel">
+    <div class="employer-map-copy">
+      <span class="employer-map-kicker">
+        <span class="material-symbols-outlined text-sm">near_me</span>
+        Bản đồ doanh nghiệp
+      </span>
+      <h2 class="employer-map-title">Tìm đúng nơi.<br/>Đi đúng hướng.</h2>
+      <p class="employer-map-description">
+        Chọn doanh nghiệp để xem địa chỉ văn phòng và mở chỉ đường trực tiếp bằng Google Maps.
+      </p>
+
+      <div class="map-company-list" role="list" aria-label="Danh sách doanh nghiệp có địa chỉ">
+        {% for employer in map_employers %}
+        <button
+          type="button"
+          class="map-company-option{% if forloop.first %} is-active{% endif %}"
+          data-company="{{ employer.company_name }}"
+          data-address="{{ employer.address }}"
+          data-jobs="{{ employer.active_job_count }}"
+          aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">
+          <span class="map-company-icon">
+            <span class="material-symbols-outlined text-lg">apartment</span>
+          </span>
+          <span class="min-w-0">
+            <span class="map-company-name">{{ employer.company_name }}</span>
+            <span class="map-company-address">{{ employer.address }}</span>
+          </span>
+        </button>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="employer-map-view">
+      <iframe
+        id="employer-map-frame"
+        class="employer-map-frame"
+        title="Bản đồ vị trí {{ map_employers.0.company_name }}"
+        src="https://maps.google.com/maps?q={{ map_employers.0.company_name|urlencode }}%2C%20{{ map_employers.0.address|urlencode }}&amp;z=15&amp;output=embed"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen></iframe>
+      <div class="employer-map-footer">
+        <div class="employer-map-current">
+          <strong id="map-current-company">{{ map_employers.0.company_name }}</strong>
+          <span id="map-current-address">{{ map_employers.0.address }} · {{ map_employers.0.active_job_count }} việc đang tuyển</span>
+        </div>
+        <a
+          id="employer-directions-link"
+          class="employer-directions"
+          href="https://www.google.com/maps/dir/?api=1&amp;destination={{ map_employers.0.company_name|urlencode }}%2C%20{{ map_employers.0.address|urlencode }}"
+          target="_blank"
+          rel="noopener noreferrer">
+          <span class="material-symbols-outlined text-base">directions</span>
+          Chỉ đường
+        </a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+</section>
+
+
+<!-- Job Listings -->
+<section class="home-job-section home-jobs-wrap py-16 px-6 lg:px-12 max-w-7xl mx-auto" id="jobs-list-section">
+  <div class="home-jobs-heading home-motion-item flex items-center justify-between mb-8">
+    <h2 class="section-title text-3xl font-extrabold">
+      {% if query or location or job_type %}Kết quả tìm kiếm{% else %}Việc làm nổi bật{% endif %}
+    </h2>
+    <div class="flex items-center gap-2 text-sm text-slate-500">
+      <span class="material-symbols-outlined text-base">schedule</span>
+      Cập nhật mới nhất
+    </div>
+  </div>
+
+  {% if jobs %}
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="jobs-container">
+    {% for job in jobs %}
+    <article class="job-card home-job-card home-motion-item p-6">
+      <!-- Card Header -->
+      <div class="flex items-start justify-between mb-4">
+        <div class="flex items-start gap-3">
+          <div class="company-mark w-12 h-12 rounded-xl border flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="{{ job.employer.company_name }}" class="w-full h-full object-contain bg-white"/>{% else %}<span class="material-symbols-outlined">business</span>{% endif %}
+          </div>
+          <div>
+            <h3 class="home-job-title font-bold text-blue-900 leading-tight">{{ job.title }}</h3>
+            <p class="text-sm text-slate-500 mt-0.5">{{ job.employer.company_name }}</p>
+          </div>
+        </div>
+        <span class="badge {% if job.job_type == 'internship' %}badge-cyan{% elif job.job_type == 'remote' %}badge-orange{% else %}badge-green{% endif %} flex-shrink-0 ml-2">
+          {{ job.get_job_type_display }}
+        </span>
+      </div>
+
+      <!-- Description -->
+      <p class="home-job-summary text-sm text-slate-600 mb-4 line-clamp-2 leading-relaxed">{{ job.description|truncatechars:100 }}</p>
+
+      <!-- Meta -->
+      <div class="home-job-meta flex flex-wrap gap-3 text-xs text-slate-500 mb-4">
+        <span class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm text-slate-400">location_on</span>{{ job.location }}
+        </span>
+        <span class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm text-green-500">payments</span>
+          <span class="text-green-600 font-semibold">{{ job.get_salary_display }}</span>
+        </span>
+        {% if job.deadline %}
+        <span class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm text-orange-400">calendar_today</span>{{ job.deadline|date:"d/m/Y" }}
+        </span>
+        {% endif %}
+        <span class="flex items-center gap-1">
+          <span class="material-symbols-outlined text-sm text-purple-400">people</span>
+          {% if job.is_full %}<span class="text-red-600 font-semibold">Đã tuyển đủ</span>{% else %}<span class="font-semibold text-purple-700">Còn {{ job.get_slots_remaining }}/{{ job.slots }}</span>{% endif %}
+        </span>
+      </div>
+
+      <!-- Skills -->
+      {% if job.get_skills_list %}
+      <div class="home-job-skills flex flex-wrap gap-1.5 mb-5">
+        {% for skill in job.get_skills_list|slice:":3" %}
+        <span class="badge badge-blue text-xs">{{ skill }}</span>
+        {% endfor %}
+        {% if job.get_skills_list|length > 3 %}
+        <span class="badge badge-blue text-xs">+{{ job.get_skills_list|length|add:"-3" }}</span>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <!-- Action -->
+      <a href="{% url 'job_detail' job.pk %}" class="job-action home-job-action inline-flex items-center justify-center gap-2 w-full text-sm py-2.5 rounded-xl font-semibold hover:-translate-y-0.5 transition-all">
+        <span class="material-symbols-outlined text-base">open_in_new</span> Xem chi tiết
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-24 reveal" id="empty-state">
+    <div class="w-24 h-24 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-6">
+      <span class="material-symbols-outlined text-5xl text-slate-300">work_off</span>
+    </div>
+    <h3 class="text-xl font-bold text-slate-700 mb-2">Không tìm thấy việc làm</h3>
+    <p class="text-slate-500 mb-6">
+      {% if query or location or job_type %}
+        Không tìm thấy công việc phù hợp với tiêu chí "<strong>{{ query }}{{ location|default:'' }}{{ job_type|default:'' }}</strong>". Hãy thử thay đổi các bộ lọc.
+      {% else %}
+        Chưa có công việc nào được đăng. Vui lòng quay lại sau.
+      {% endif %}
+    </p>
+    <a href="{% url 'home' %}" class="hero-primary-action inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-white hover:-translate-y-0.5 transition-all">
+      <span class="material-symbols-outlined text-base">refresh</span> Xem tất cả
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Pagination -->
+  {% if jobs.has_other_pages %}
+  <div class="mt-12 flex justify-center reveal">
+    <nav class="inline-flex rounded-xl shadow-sm bg-white border border-slate-200">
+      {% if jobs.has_previous %}
+      <a href="?page={{ jobs.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if job_type %}&job_type={{ job_type }}{% endif %}" class="px-4 py-2 border-r border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-700 rounded-l-xl font-medium transition-colors flex items-center gap-1">
+        <span class="material-symbols-outlined text-sm">chevron_left</span> Trước
+      </a>
+      {% endif %}
+      
+      {% for num in jobs.paginator.page_range %}
+        {% if jobs.number == num %}
+        <span class="px-4 py-2 border-r border-slate-200 bg-blue-50 text-blue-700 font-bold">{{ num }}</span>
+        {% elif num > jobs.number|add:'-3' and num < jobs.number|add:'3' %}
+        <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if job_type %}&job_type={{ job_type }}{% endif %}" class="px-4 py-2 border-r border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-blue-700 font-medium transition-colors">{{ num }}</a>
+        {% endif %}
+      {% endfor %}
+      
+      {% if jobs.has_next %}
+      <a href="?page={{ jobs.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if location %}&location={{ location }}{% endif %}{% if job_type %}&job_type={{ job_type }}{% endif %}" class="px-4 py-2 text-slate-600 hover:bg-slate-50 hover:text-blue-700 rounded-r-xl font-medium transition-colors flex items-center gap-1">
+        Sau <span class="material-symbols-outlined text-sm">chevron_right</span>
+      </a>
+      {% endif %}
+    </nav>
+  </div>
+  {% endif %}
+</section>
+
+<!-- Stats Banner -->
+<section class="stats-band home-stats-band relative overflow-hidden py-20 px-6 lg:px-12">
+  <!-- Background decoration -->
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute top-0 right-0 w-96 h-96 rounded-full bg-white opacity-5 translate-x-1/2 -translate-y-1/2"></div>
+    <div class="absolute bottom-0 left-0 w-64 h-64 rounded-full bg-white opacity-5 -translate-x-1/2 translate-y-1/2"></div>
+  </div>
+  <div class="max-w-7xl mx-auto relative z-10">
+    <h2 class="text-3xl font-bold text-white text-center mb-12">Những con số ấn tượng</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2 counter" data-target="{{ total_students }}">{{ total_students }}</div>
+        <div class="stats-label text-sm">Sinh viên trên hệ thống</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2 counter" data-target="{{ total_employers }}">{{ total_employers }}</div>
+        <div class="stats-label text-sm">Công ty đối tác</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2 counter" data-target="{{ total_all_jobs }}">{{ total_all_jobs }}</div>
+        <div class="stats-label text-sm">Cơ hội việc làm</div>
+      </div>
+      <div class="text-center">
+        <div class="text-5xl font-bold text-white mb-2 counter" data-target="{{ total_applications }}">{{ total_applications }}</div>
+        <div class="stats-label text-sm">Lượt ứng tuyển</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA Section -->
+{% if not user.is_authenticated %}
+<section class="cta-modern py-20 px-6 lg:px-12 border-t border-blue-100">
+<div class="max-w-4xl mx-auto text-center reveal">
+  <div class="cta-icon inline-flex items-center justify-center w-16 h-16 rounded-2xl mb-6 bg-blue-100 text-primary shadow-sm">
+    <span class="material-symbols-outlined text-3xl text-primary">rocket_launch</span>
+  </div>
+  <h2 class="text-4xl font-bold text-blue-900 mb-4">Sẵn sàng bắt đầu sự nghiệp?</h2>
+  <p class="text-lg text-slate-600 max-w-2xl mx-auto mb-8">Đăng nhập tài khoản để ứng tuyển việc làm, kết nối trực tiếp với các doanh nghiệp hàng đầu và phát triển sự nghiệp của bạn ngay hôm nay.</p>
+  <div class="flex flex-wrap items-center justify-center gap-4">
+    <a href="{% url 'login' %}" class="btn-primary text-base px-8 py-3.5 rounded-xl font-bold inline-flex items-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
+      <span class="material-symbols-outlined text-xl">login</span>
+      <span>Đăng nhập ngay</span>
+    </a>
+    <a href="{% url 'register' %}" class="inline-flex items-center gap-2 text-base px-7 py-3.5 rounded-xl font-bold text-secondary bg-orange-50 border-2 border-orange-200 hover:bg-orange-100 hover:border-orange-300 transition-all">
+      <span>Đăng ký tài khoản</span>
+      <span class="material-symbols-outlined text-lg">arrow_forward</span>
+    </a>
+  </div>
+</div>
+</section>
+{% endif %}
+
+<!-- Footer -->
+<footer class="site-footer home-site-footer text-white pt-16 pb-8 px-6 lg:px-12">
+<div class="max-w-7xl mx-auto">
+  <div class="grid md:grid-cols-4 gap-8 mb-12">
+    <div class="md:col-span-1">
+      <div class="flex items-center gap-3 mb-4">
+        <img src="{% static 'images/logo.jpg' %}" alt="Logo" class="h-9 w-auto rounded object-contain"/>
+        <span class="font-extrabold text-sm md:text-base tracking-tight text-white uppercase leading-tight">WEBSITE TÌM KIẾM VIỆC LÀM <span class="text-secondary">SINH VIÊN KGU</span></span>
+      </div>
+      <p class="text-sm text-slate-400 leading-relaxed">Nền tảng kết nối sinh viên Đại học Kiên Giang với cơ hội sự nghiệp và việc làm chính thống.</p>
+    </div>
+    <div>
+      <p class="font-semibold mb-4 text-slate-200">Cho sinh viên</p>
+      <ul class="text-sm text-slate-400 space-y-2">
+        <li><a href="{% url 'home' %}" class="hover:text-cyan-400 transition-colors">Tìm việc làm</a></li>
+        <li><a href="{% url 'profile' %}" class="hover:text-cyan-400 transition-colors">Quản lý hồ sơ</a></li>
+        <li><a href="{% url 'my_applications' %}" class="hover:text-cyan-400 transition-colors">Đơn ứng tuyển</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-semibold mb-4 text-slate-200">Cho doanh nghiệp</p>
+      <ul class="text-sm text-slate-400 space-y-2">
+        <li><a href="{% url 'post_job' %}" class="hover:text-cyan-400 transition-colors">Đăng tin tuyển dụng</a></li>
+        <li><a href="{% url 'search_candidates' %}" class="hover:text-cyan-400 transition-colors">Tìm kiếm ứng viên</a></li>
+        <li><a href="{% url 'manage_jobs' %}" class="hover:text-cyan-400 transition-colors">Quản lý tin đăng</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="font-semibold mb-4 text-slate-200">Liên hệ</p>
+      <ul class="text-sm text-slate-400 space-y-2">
+        <li>
+          <a href="mailto:support@kgujobhub.edu.vn" class="home-contact-link" aria-label="Gửi email đến bộ phận hỗ trợ WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU">
+            <span class="material-symbols-outlined text-base text-cyan-500">mail</span>
+            <span>support@kgujobhub.edu.vn</span>
+          </a>
+        </li>
+        <li>
+          <a href="tel:+842923845123" class="home-contact-link" aria-label="Gọi số 0292 3845 123">
+            <span class="material-symbols-outlined text-base text-cyan-500">call</span>
+            <span>(0292) 3 845 123</span>
+          </a>
+        </li>
+        <li class="flex items-center gap-2"><span class="material-symbols-outlined text-base text-cyan-500">location_on</span> Kiên Giang</li>
+      </ul>
+    </div>
+  </div>
+  <div class="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-slate-500">
+    <p>© 2026 WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU. Tất cả quyền được bảo lưu.</p>
+    <p>Trường Đại học Kiên Giang &middot; Version 1.0</p>
+  </div>
+</div>
+</footer>
+
+<button
+  type="button"
+  class="career-chat-launcher"
+  id="career-chat-launcher"
+  aria-controls="career-chat"
+  aria-expanded="false">
+  <span class="career-chat-launcher-icon">
+    <span class="material-symbols-outlined">forum</span>
+  </span>
+  <span class="career-chat-launcher-label">Trợ lý việc làm</span>
+</button>
+
+<aside class="career-chat" id="career-chat" aria-hidden="true" aria-label="Trợ lý tư vấn việc làm">
+  <div class="career-chat-header">
+    <div class="flex items-center gap-3">
+      <span class="career-chat-avatar">
+        <span class="material-symbols-outlined">smart_toy</span>
+      </span>
+      <div>
+        <p class="font-extrabold text-sm">Trợ lý KGU Career</p>
+        <p class="text-xs text-blue-200 mt-0.5">Tư vấn từ các việc đang tuyển</p>
+      </div>
+    </div>
+    <div class="career-chat-header-actions">
+      <button type="button" class="career-chat-reset" id="career-chat-reset" aria-label="Xóa tiêu chí tư vấn" title="Bắt đầu lại">
+        <span class="material-symbols-outlined text-lg">refresh</span>
+      </button>
+      <button type="button" class="career-chat-close" id="career-chat-close" aria-label="Đóng trợ lý">
+        <span class="material-symbols-outlined text-lg">close</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="career-chat-context" id="career-chat-context" aria-label="Tiêu chí đang tư vấn"></div>
+
+  <div class="career-chat-messages" id="career-chat-messages" aria-live="polite">
+    <div class="career-chat-message bot">
+      Chào bạn! Mình có thể trò chuyện nhiều lượt và nhớ tiêu chí trước đó. Hãy bắt đầu bằng kỹ năng hoặc công việc bạn quan tâm.
+    </div>
+  </div>
+
+  <div class="career-chat-quick" id="career-chat-quick" aria-label="Câu hỏi gợi ý">
+    <button type="button" data-chat-prompt="Tìm thực tập Python">Thực tập Python</button>
+    <button type="button" data-chat-prompt="Việc frontend React">Frontend React</button>
+    <button type="button" data-chat-prompt="Việc làm từ xa">Làm từ xa</button>
+  </div>
+
+  <form class="career-chat-form" id="career-chat-form">
+    {% csrf_token %}
+    <input
+      class="career-chat-input"
+      id="career-chat-input"
+      name="message"
+      maxlength="500"
+      placeholder="Bạn muốn tìm công việc nào?"
+      autocomplete="off"
+      required/>
+    <button type="submit" class="career-chat-send" aria-label="Gửi câu hỏi">
+      <span class="material-symbols-outlined text-lg">send</span>
+    </button>
+  </form>
+</aside>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const searchForm = document.getElementById('search-form');
+  const searchBtn = document.getElementById('search-btn');
+  const mapFrame = document.getElementById('employer-map-frame');
+  const mapCompany = document.getElementById('map-current-company');
+  const mapAddress = document.getElementById('map-current-address');
+  const directionsLink = document.getElementById('employer-directions-link');
+  const mapOptions = document.querySelectorAll('.map-company-option');
+  const chat = document.getElementById('career-chat');
+  const chatLauncher = document.getElementById('career-chat-launcher');
+  const chatClose = document.getElementById('career-chat-close');
+  const chatReset = document.getElementById('career-chat-reset');
+  const chatForm = document.getElementById('career-chat-form');
+  const chatInput = document.getElementById('career-chat-input');
+  const chatMessages = document.getElementById('career-chat-messages');
+  const chatQuick = document.getElementById('career-chat-quick');
+  const chatContext = document.getElementById('career-chat-context');
+  const chatSend = chatForm ? chatForm.querySelector('.career-chat-send') : null;
+
+  function setChatOpen(isOpen) {
+    if (!chat || !chatLauncher) return;
+    chat.classList.toggle('is-open', isOpen);
+    chat.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
+    chatLauncher.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    if (isOpen && chatInput) window.setTimeout(() => chatInput.focus(), 180);
+  }
+
+  function appendChatMessage(text, type, extraClass = '') {
+    const message = document.createElement('div');
+    message.className = `career-chat-message ${type}${extraClass ? ` ${extraClass}` : ''}`;
+    message.textContent = text;
+    chatMessages.appendChild(message);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+    return message;
+  }
+
+  function appendRecommendedJobs(jobs) {
+    if (!jobs || !jobs.length) return;
+    const list = document.createElement('div');
+    list.className = 'career-chat-job-list';
+    jobs.forEach((job) => {
+      const link = document.createElement('a');
+      link.className = 'career-chat-job';
+      link.href = job.url;
+
+      const match = document.createElement('span');
+      match.className = 'career-chat-match';
+      match.textContent = `${job.match_percent || 0}% hợp`;
+      const title = document.createElement('strong');
+      title.textContent = job.title;
+      const meta = document.createElement('span');
+      meta.textContent = `${job.company} · ${job.location} · ${job.job_type} · ${job.salary}`;
+
+      link.append(match, title, meta);
+      if (job.reasons && job.reasons.length) {
+        const reasons = document.createElement('div');
+        reasons.className = 'career-chat-reasons';
+        job.reasons.forEach((reasonText) => {
+          const reason = document.createElement('span');
+          reason.className = 'career-chat-reason';
+          reason.textContent = reasonText;
+          reasons.appendChild(reason);
+        });
+        link.appendChild(reasons);
+      }
+      if (job.skills && job.skills.length) {
+        const skills = document.createElement('div');
+        skills.className = 'career-chat-skills';
+        job.skills.forEach((skillText) => {
+          const skill = document.createElement('span');
+          skill.className = 'career-chat-skill';
+          skill.textContent = skillText;
+          skills.appendChild(skill);
+        });
+        link.appendChild(skills);
+      }
+      if (job.deadline) {
+        const deadline = document.createElement('span');
+        deadline.textContent = `Hạn ứng tuyển: ${job.deadline}`;
+        link.appendChild(deadline);
+      }
+      list.appendChild(link);
+    });
+    chatMessages.appendChild(list);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function updateChatContext(items) {
+    if (!chatContext) return;
+    chatContext.replaceChildren();
+    (items || []).forEach((item) => {
+      const chip = document.createElement('span');
+      chip.textContent = item;
+      chatContext.appendChild(chip);
+    });
+    chatContext.classList.toggle('has-items', Boolean(items && items.length));
+  }
+
+  function updateChatSuggestions(suggestions) {
+    if (!chatQuick) return;
+    chatQuick.replaceChildren();
+    (suggestions || []).forEach((prompt) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.chatPrompt = prompt;
+      button.textContent = prompt;
+      chatQuick.appendChild(button);
+    });
+  }
+
+  async function askCareerAdvisor(message) {
+    if (!message || !chatForm || chatForm.dataset.loading === 'true') return;
+    appendChatMessage(message, 'user');
+    const loading = appendChatMessage('Mình đang đối chiếu với các việc đang tuyển...', 'bot', 'is-loading');
+    const formData = new FormData(chatForm);
+    formData.set('message', message);
+    chatForm.dataset.loading = 'true';
+    if (chatInput) chatInput.disabled = true;
+    if (chatSend) chatSend.disabled = true;
+
+    try {
+      const response = await fetch('{% url "job_advisor" %}', {
+        method: 'POST',
+        body: formData,
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      });
+      const data = await response.json();
+      loading.remove();
+      appendChatMessage(data.reply || 'Mình chưa tìm được gợi ý phù hợp.', 'bot');
+      appendRecommendedJobs(data.jobs || []);
+      updateChatContext(data.context || []);
+      updateChatSuggestions(data.suggestions || []);
+    } catch (error) {
+      loading.remove();
+      appendChatMessage('Kết nối tư vấn đang gián đoạn. Bạn có thể thử lại sau ít phút.', 'bot');
+    } finally {
+      chatForm.dataset.loading = 'false';
+      if (chatInput) {
+        chatInput.disabled = false;
+        chatInput.focus();
+      }
+      if (chatSend) chatSend.disabled = false;
+    }
+  }
+
+  if (chatLauncher && chatClose && chatReset && chatForm && chatInput && chatMessages && chatQuick) {
+    chatLauncher.addEventListener('click', () => setChatOpen(!chat.classList.contains('is-open')));
+    chatClose.addEventListener('click', () => setChatOpen(false));
+    chatReset.addEventListener('click', () => askCareerAdvisor('Xóa tiêu chí'));
+    chatForm.addEventListener('submit', function(event) {
+      event.preventDefault();
+      const message = chatInput.value.trim();
+      if (!message) return;
+      chatInput.value = '';
+      askCareerAdvisor(message);
+    });
+    chatQuick.addEventListener('click', function(event) {
+      const button = event.target.closest('[data-chat-prompt]');
+      if (button) {
+        setChatOpen(true);
+        askCareerAdvisor(button.dataset.chatPrompt || '');
+      }
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') setChatOpen(false);
+    });
+  }
+
+  if (mapFrame && mapCompany && mapAddress && directionsLink && mapOptions.length) {
+    mapOptions.forEach((option) => {
+      option.addEventListener('click', function() {
+        const company = option.dataset.company || '';
+        const address = option.dataset.address || '';
+        const jobs = option.dataset.jobs || '0';
+        const query = encodeURIComponent(`${company}, ${address}`);
+
+        mapOptions.forEach((item) => {
+          const isCurrent = item === option;
+          item.classList.toggle('is-active', isCurrent);
+          item.setAttribute('aria-pressed', isCurrent ? 'true' : 'false');
+        });
+
+        mapFrame.src = `https://maps.google.com/maps?q=${query}&z=15&output=embed`;
+        mapFrame.title = `Bản đồ vị trí ${company}`;
+        mapCompany.textContent = company;
+        mapAddress.textContent = `${address} · ${jobs} việc đang tuyển`;
+        directionsLink.href = `https://www.google.com/maps/dir/?api=1&destination=${query}`;
+      });
+    });
+  }
+  
+  if (searchForm) {
+    // Xử lý khi submit form
+    searchForm.addEventListener('submit', function(e) {
+      // Lấy các giá trị tìm kiếm
+      const query = searchForm.querySelector('input[name="q"]').value.trim();
+      const location = searchForm.querySelector('input[name="location"]').value.trim();
+      const jobType = searchForm.querySelector('select[name="job_type"]').value.trim();
+      
+      // Nếu cả 3 đều trống, không cho phép submit
+      if (!query && !location && !jobType) {
+        e.preventDefault();
+        window.location.href = '{% url "home" %}';
+        return false;
+      }
+    });
+    
+    // Thêm sự kiện cho các input để tìm kiếm real-time
+    const inputs = searchForm.querySelectorAll('input, select');
+    inputs.forEach(input => {
+      input.addEventListener('change', function() {
+        // Auto submit form khi thay đổi
+        if (searchForm.querySelector('input[name="q"]').value.trim() ||
+            searchForm.querySelector('input[name="location"]').value.trim() ||
+            searchForm.querySelector('select[name="job_type"]').value.trim()) {
+          // Optional: bạn có thể auto-submit ở đây
+        }
+      });
+    });
+  }
+  
+  // Thêm animation khi trang load
+  const motionItems = document.querySelectorAll('.home-motion-item');
+  if (motionItems.length && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const motionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          motionObserver.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.08, rootMargin: '0px 0px -40px 0px' });
+    motionItems.forEach((item, index) => {
+      item.style.setProperty('--motion-delay', `${Math.min(index, 8) * 70}ms`);
+      motionObserver.observe(item);
+    });
+  }
+});
+</script>
+{% endblock %}

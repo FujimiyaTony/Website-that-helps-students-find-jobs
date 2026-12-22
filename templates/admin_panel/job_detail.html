@@ -1,0 +1,169 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}{{ job.title }} - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+  <a href="{% url 'admin_jobs' %}" class="flex items-center gap-1 text-blue-700 text-sm hover:underline w-fit"><span class="material-symbols-outlined text-base">arrow_back</span> Quay lại danh sách tin</a>
+  {% if job.status == 'active' %}<a href="{% url 'job_detail' job.pk %}" target="_blank" rel="noopener" class="flex items-center gap-1 text-sm font-semibold text-slate-600 hover:text-blue-700"><span class="material-symbols-outlined text-base">open_in_new</span> Xem trang công khai</a>{% endif %}
+</div>
+
+<!-- Đầu trang -->
+<div class="bg-white rounded-2xl shadow-sm border overflow-hidden mb-6">
+  <div class="p-6 flex flex-wrap items-start justify-between gap-4">
+    <div class="flex items-start gap-4 min-w-0">
+      <div class="w-16 h-16 rounded-xl border bg-white flex items-center justify-center flex-shrink-0 overflow-hidden">
+        {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="" class="w-full h-full object-contain"/>{% else %}<span class="material-symbols-outlined text-3xl text-blue-700">business</span>{% endif %}
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-2xl font-bold text-slate-900">{{ job.title }}</h1>
+        <p class="mt-1"><a href="{% url 'admin_employer_detail' job.employer.pk %}" class="text-blue-700 font-semibold hover:underline">{{ job.employer.company_name }}</a>{% if job.employer.is_verified %}<span class="ml-2 px-2 py-0.5 rounded-full text-xs font-bold bg-cyan-100 text-cyan-800">Đã xác minh</span>{% endif %}</p>
+        <p class="text-xs text-slate-500 mt-1">Tài khoản đăng tin: <a href="{% url 'admin_user_detail' job.employer.user_id %}" class="text-blue-700 hover:underline">{{ job.employer.user.email }}</a></p>
+      </div>
+    </div>
+    <span class="px-4 py-1.5 rounded-full text-sm font-bold {% if job.status == 'active' %}bg-green-100 text-green-700{% elif job.status == 'pending' %}bg-orange-100 text-orange-700{% elif job.status == 'rejected' %}bg-red-100 text-red-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ job.get_status_display }}</span>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 border-t border-slate-100 bg-slate-50/60">
+    <div class="p-4 border-r border-b md:border-b-0 border-slate-100"><p class="text-xs font-semibold text-slate-500">Mức lương</p><p class="font-bold text-orange-700 mt-0.5">{{ job.get_salary_display }}</p></div>
+    <div class="p-4 border-b md:border-b-0 md:border-r border-slate-100"><p class="text-xs font-semibold text-slate-500">Địa điểm · Loại hình</p><p class="font-bold text-slate-800 mt-0.5">{{ job.location }} · {{ job.get_job_type_display }}</p></div>
+    <div class="p-4 border-r border-slate-100"><p class="text-xs font-semibold text-slate-500">Đã tuyển</p><p class="font-bold mt-0.5 {% if job.is_full %}text-red-600{% else %}text-green-700{% endif %}">{{ job.get_applications_taken }}/{{ job.slots }} vị trí{% if job.is_full %} (đủ){% endif %}</p></div>
+    <div class="p-4"><p class="text-xs font-semibold text-slate-500">Hạn nộp</p><p class="font-bold text-slate-800 mt-0.5">{% if job.deadline %}{{ job.deadline|date:"d/m/Y" }}{% else %}Không giới hạn{% endif %}</p></div>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6 items-start">
+
+  <!-- ===== Nội dung tin + ứng viên ===== -->
+  <div class="lg:col-span-2 space-y-6">
+
+    <div class="bg-white rounded-2xl shadow-sm border p-6">
+      <h2 class="font-bold text-lg text-slate-900 mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-cyan-600">work</span>Mô tả công việc</h2>
+      <div class="text-slate-700 leading-relaxed whitespace-pre-line text-sm">{{ job.description }}</div>
+      {% if job.get_skills_list %}
+      <div class="flex flex-wrap items-center gap-2 mt-4 pt-4 border-t border-slate-100">
+        <span class="text-xs font-bold text-slate-500 mr-1">Kỹ năng:</span>
+        {% for skill in job.get_skills_list %}<span class="px-3 py-1 rounded-full bg-blue-50 border border-blue-100 text-blue-700 text-xs font-bold">{{ skill }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    {% if job.get_requirements_list %}
+    <div class="bg-white rounded-2xl shadow-sm border p-6">
+      <h2 class="font-bold text-lg text-slate-900 mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-blue-700">fact_check</span>Yêu cầu ứng viên</h2>
+      <ul class="space-y-2">
+        {% for item in job.get_requirements_list %}<li class="flex items-start gap-2 text-sm text-slate-700"><span class="material-symbols-outlined text-base text-cyan-600 mt-0.5">check_circle</span><span>{{ item }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    {% if job.get_benefits_list %}
+    <div class="bg-white rounded-2xl shadow-sm border p-6">
+      <h2 class="font-bold text-lg text-slate-900 mb-3 flex items-center gap-2"><span class="material-symbols-outlined text-orange-600">redeem</span>Quyền lợi</h2>
+      <ul class="grid sm:grid-cols-2 gap-2">
+        {% for item in job.get_benefits_list %}<li class="flex items-start gap-2 text-sm text-slate-800 bg-orange-50 border border-orange-100 rounded-lg px-3 py-2"><span class="material-symbols-outlined text-base text-orange-600 mt-0.5">star</span><span>{{ item }}</span></li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- Ứng viên -->
+    <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+        <h2 class="font-bold text-lg text-slate-900 flex items-center gap-2"><span class="material-symbols-outlined text-blue-700">groups</span>Ứng viên <span class="text-slate-400 font-semibold">({{ total_applications }})</span></h2>
+        <div class="flex flex-wrap gap-2 text-xs">
+          {% for value, label, count in status_summary %}{% if count %}<span class="px-2.5 py-1 rounded-full font-bold {% if value == 'accepted' %}bg-green-100 text-green-700{% elif value == 'rejected' %}bg-red-100 text-red-700{% elif value == 'interview' %}bg-purple-100 text-purple-700{% elif value == 'reviewing' %}bg-blue-100 text-blue-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ label }}: {{ count }}</span>{% endif %}{% endfor %}
+        </div>
+      </div>
+      {% if applications %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b"><tr>
+            <th class="text-left py-3 px-6 font-semibold text-slate-700">Sinh viên</th>
+            <th class="text-left py-3 px-6 font-semibold text-slate-700">Ngày nộp</th>
+            <th class="text-left py-3 px-6 font-semibold text-slate-700">Nguồn CV</th>
+            <th class="text-left py-3 px-6 font-semibold text-slate-700">Trạng thái</th>
+          </tr></thead>
+          <tbody>
+            {% for app in applications %}
+            <tr class="border-b hover:bg-slate-50">
+              <td class="py-3 px-6">
+                <a href="{% url 'admin_student_detail' app.student.pk %}" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline">{{ app.student.full_name }}</a>
+                <p class="text-xs text-slate-500">{{ app.student.user.email }}{% if app.student.major %} · {{ app.student.major }}{% endif %}</p>
+                {% if app.note %}<p class="text-xs text-slate-600 mt-1 italic">Ghi chú: {{ app.note }}</p>{% endif %}
+              </td>
+              <td class="py-3 px-6 text-slate-500">{{ app.applied_at|date:"d/m/Y H:i" }}</td>
+              <td class="py-3 px-6 text-slate-600">{{ app.get_cv_source_display }}</td>
+              <td class="py-3 px-6"><span class="px-2.5 py-1 rounded-full text-xs font-bold {% if app.status == 'accepted' %}bg-green-100 text-green-700{% elif app.status == 'rejected' %}bg-red-100 text-red-700{% elif app.status == 'interview' %}bg-purple-100 text-purple-700{% elif app.status == 'reviewing' %}bg-blue-100 text-blue-700{% else %}bg-slate-100 text-slate-600{% endif %}">{{ app.get_status_display }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="px-6 py-10 text-center text-slate-500 text-sm">Chưa có sinh viên nào ứng tuyển.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ===== Cột phải: xử lý + thông tin ===== -->
+  <div class="space-y-6">
+
+    <div class="bg-white rounded-2xl shadow-sm border p-6">
+      <h2 class="font-bold text-slate-900 mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-blue-700">gavel</span>Xử lý tin</h2>
+
+      {% if job.status == 'pending' %}
+      <p class="text-sm text-slate-600 mb-4">Tin đang <strong class="text-orange-700">chờ duyệt</strong>. Kiểm tra nội dung rồi chọn một thao tác.</p>
+      <form method="post" action="{% url 'approve_job' job.pk %}" class="mb-4">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="approve"/>
+        <input type="hidden" name="next" value="{{ request.get_full_path }}"/>
+        <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-green-600 text-white font-bold hover:bg-green-700 transition"><span class="material-symbols-outlined text-xl">check_circle</span>Duyệt tin</button>
+      </form>
+      <form method="post" action="{% url 'approve_job' job.pk %}" class="space-y-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reject"/>
+        <input type="hidden" name="next" value="{{ request.get_full_path }}"/>
+        <label for="rejection_reason" class="block text-sm font-semibold text-slate-700">Lý do từ chối</label>
+        <textarea id="rejection_reason" name="rejection_reason" required rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-red-400" placeholder="Nêu rõ vì sao tin chưa đạt..."></textarea>
+        <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold hover:bg-red-100 transition"><span class="material-symbols-outlined text-xl">cancel</span>Từ chối tin</button>
+      </form>
+      {% elif job.status == 'active' or job.status == 'paused' %}
+      <p class="text-sm text-slate-600 mb-4">Tin đang <strong>{{ job.get_status_display|lower }}</strong>. Bạn có thể đóng tin nếu có vi phạm hoặc đã hết nhu cầu.</p>
+      <form method="post" action="{% url 'admin_change_job_status' job.pk %}" onsubmit="return confirm('Đóng tin này? Sinh viên sẽ không thể ứng tuyển nữa.');">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="close"/>
+        <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-red-50 text-red-700 border border-red-200 font-bold hover:bg-red-100 transition"><span class="material-symbols-outlined text-xl">block</span>Đóng tin</button>
+      </form>
+      {% if job.status == 'paused' %}
+      <form method="post" action="{% url 'admin_change_job_status' job.pk %}" class="mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reopen"/>
+        <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-green-600 text-white font-bold hover:bg-green-700 transition"><span class="material-symbols-outlined text-xl">play_circle</span>Mở lại tin</button>
+      </form>
+      {% endif %}
+      {% elif job.status == 'closed' %}
+      <p class="text-sm text-slate-600 mb-4">Tin đã <strong>đóng</strong>.</p>
+      <form method="post" action="{% url 'admin_change_job_status' job.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="reopen"/>
+        <button type="submit" class="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-green-600 text-white font-bold hover:bg-green-700 transition"><span class="material-symbols-outlined text-xl">play_circle</span>Mở lại tin</button>
+      </form>
+      {% else %}
+      <p class="text-sm text-slate-600">Tin đã bị <strong class="text-red-700">từ chối</strong>. Doanh nghiệp cần chỉnh sửa và gửi lại để được xét duyệt.</p>
+      {% endif %}
+    </div>
+
+    <div class="bg-white rounded-2xl shadow-sm border p-6">
+      <h2 class="font-bold text-slate-900 mb-4 flex items-center gap-2"><span class="material-symbols-outlined text-blue-700">history</span>Thông tin & lịch sử</h2>
+      <dl class="space-y-3 text-sm">
+        <div class="flex justify-between gap-3"><dt class="text-slate-500 flex-shrink-0 whitespace-nowrap">Ngày đăng</dt><dd class="font-medium text-slate-800">{{ job.created_at|date:"d/m/Y H:i" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500 flex-shrink-0 whitespace-nowrap">Cập nhật</dt><dd class="font-medium text-slate-800">{{ job.updated_at|date:"d/m/Y H:i" }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500 flex-shrink-0 whitespace-nowrap">Lượt lưu tin</dt><dd class="font-medium text-slate-800">{{ saved_count }}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500 flex-shrink-0 whitespace-nowrap">Người duyệt</dt><dd class="font-medium text-slate-800 text-right">{% if job.reviewed_by %}<a href="{% url 'admin_user_detail' job.reviewed_by_id %}" class="text-blue-700 hover:underline">{{ job.reviewed_by.display_name }}</a>{% else %}—{% endif %}</dd></div>
+        <div class="flex justify-between gap-3"><dt class="text-slate-500 flex-shrink-0 whitespace-nowrap">Thời điểm duyệt</dt><dd class="font-medium text-slate-800">{% if job.reviewed_at %}{{ job.reviewed_at|date:"d/m/Y H:i" }}{% else %}—{% endif %}</dd></div>
+      </dl>
+      {% if job.rejection_reason %}
+      <div class="mt-4 p-3 rounded-lg bg-red-50 border border-red-100 text-sm"><p class="font-bold text-red-700 mb-1">Lý do từ chối</p><p class="text-red-800 whitespace-pre-line">{{ job.rejection_reason }}</p></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

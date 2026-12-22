@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Đăng nhập - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+  /* Phong cách nền lưới và ánh hào quang đồng bộ với màu sắc logo KGU */
+  .login-page-bg {
+    background:
+      linear-gradient(rgba(21,85,154,.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(21,85,154,.035) 1px, transparent 1px),
+      radial-gradient(circle at 80% 15%, rgba(0,168,181,.22), transparent 28rem),
+      radial-gradient(circle at 15% 85%, rgba(243,112,33,.16), transparent 25rem),
+      linear-gradient(135deg, #eef5fc 0%, #f7fafc 50%, #e8f2fb 100%) !important;
+    background-size: 38px 38px, 38px 38px, auto, auto, auto !important;
+    min-height: calc(100vh - 5rem);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Watermark logo chìm nghệ thuật từ logo.jpg */
+  .login-watermark-logo {
+    position: absolute;
+    pointer-events: none;
+    user-select: none;
+    z-index: 1;
+    opacity: 0.12;
+    filter: drop-shadow(0 20px 40px rgba(21, 85, 154, 0.16));
+    transition: all 0.5s ease;
+  }
+
+  .login-card-panel {
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(185, 221, 247, 0.8);
+    border-radius: 28px;
+    box-shadow: 0 24px 70px rgba(10, 37, 68, 0.12), inset 0 1px 0 rgba(255,255,255,0.95);
+  }
+
+  .login-card-panel input.form-input-kgu {
+    width: 100%;
+    padding: 0.85rem 1rem 0.85rem 2.85rem !important;
+    background-color: #f0f7fd;
+    border: 1.5px solid #b9ddf7;
+    border-radius: 14px;
+    font-size: 0.95rem;
+    color: #0a2544;
+    transition: all 0.2s ease;
+    outline: none;
+  }
+  .login-card-panel input.form-input-kgu.pr-12 { padding-right: 3rem !important; }
+  .login-card-panel input.form-input-kgu:focus {
+    border-color: #15559a;
+    background-color: #ffffff;
+    box-shadow: 0 0 0 4px rgba(21,85,154,0.15);
+  }
+{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="login-page-bg py-12 lg:py-16 px-4 sm:px-6 lg:px-8 flex items-center justify-center relative">
+  <!-- Watermark logo.jpg background chìm lớn ở góc phải -->
+  <div class="login-watermark-logo -right-16 lg:right-4 top-1/2 -translate-y-1/2 w-[340px] md:w-[500px] lg:w-[600px]">
+    <img src="{% static 'images/logo.jpg' %}" alt="WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU Logo" class="w-full h-auto object-contain transform rotate-[-6deg] rounded-3xl"/>
+  </div>
+
+  <!-- Watermark logo.jpg nhỏ chìm bên trái tạo chiều sâu -->
+  <div class="login-watermark-logo -left-20 bottom-10 w-[260px] md:w-[380px] opacity-[0.06]">
+    <img src="{% static 'images/logo.jpg' %}" alt="" class="w-full h-auto object-contain transform rotate-[10deg] rounded-3xl"/>
+  </div>
+
+  <div class="w-full max-w-lg relative z-10 animate-fade-up">
+    
+    <!-- Main Card Panel -->
+    <div class="login-card-panel p-6 sm:p-10 relative">
+
+      <!-- Header thương hiệu đồng bộ với Trang chủ -->
+      <div class="text-center mb-8">
+        <a href="{% url 'home' %}" class="inline-flex items-center gap-3.5 group mb-4">
+          <img
+            src="{% static 'images/logo.jpg' %}"
+            alt="WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU"
+            class="h-16 w-auto object-contain transition-transform duration-300 group-hover:scale-105 drop-shadow-md rounded-xl"
+          />
+          <div class="text-left border-l-2 border-blue-200 pl-3">
+            <h1 class="text-base sm:text-lg font-extrabold text-blue-900 tracking-tight leading-tight uppercase">
+              WEBSITE TÌM KIẾM VIỆC LÀM <span class="text-secondary">SINH VIÊN KGU</span>
+            </h1>
+            <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Cổng Tuyển Dụng &amp; Sự Nghiệp</p>
+          </div>
+        </a>
+        <h2 class="text-xl font-bold text-blue-900 mb-1">Đăng nhập tài khoản</h2>
+        <p class="text-sm text-slate-600">
+          Vui lòng nhập email và mật khẩu của bạn để tiếp tục
+        </p>
+      </div>
+
+      <!-- Form Đăng Nhập Chuẩn -->
+      <form method="post" action="{% url 'login' %}" class="space-y-4" id="login-form">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}"/>{% endif %}
+
+        {% if form.non_field_errors %}
+          <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-700 text-sm flex items-start gap-2">
+            <span class="material-symbols-outlined text-rose-500 text-lg flex-shrink-0 mt-0.5">error</span>
+            <div>
+              {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+              {% endfor %}
+            </div>
+          </div>
+        {% endif %}
+
+        <!-- Trường Email / Username -->
+        <div>
+          <label for="id_username" class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+            Email hoặc Tên đăng nhập
+          </label>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xl">alternate_email</span>
+            <input
+              type="text"
+              name="username"
+              id="id_username"
+              value="{{ form.username.value|default:'' }}"
+              required
+              autofocus
+              placeholder="ten@kgu.edu.vn hoặc email của bạn"
+              class="form-input-kgu"
+              autocomplete="username"
+            />
+          </div>
+          {% if form.username.errors %}
+            <p class="mt-1 text-xs text-rose-600 font-semibold">{{ form.username.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Trường Mật khẩu -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="id_password" class="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              Mật khẩu
+            </label>
+          </div>
+          <div class="relative">
+            <span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xl">lock</span>
+            <input
+              type="password"
+              name="password"
+              id="id_password"
+              required
+              placeholder="••••••••"
+              class="form-input-kgu pr-12"
+              autocomplete="current-password"
+            />
+            <button
+              type="button"
+              onclick="togglePasswordVisibility('id_password', 'password-eye-icon')"
+              class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 transition-colors p-1"
+              title="Hiện/Ẩn mật khẩu"
+            >
+              <span class="material-symbols-outlined text-lg" id="password-eye-icon">visibility</span>
+            </button>
+          </div>
+          {% if form.password.errors %}
+            <p class="mt-1 text-xs text-rose-600 font-semibold">{{ form.password.errors.0 }}</p>
+          {% endif %}
+        </div>
+
+        <!-- Ghi nhớ đăng nhập & Quên mật khẩu -->
+        <div class="flex items-center justify-between pt-1 text-sm">
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+            <input
+              type="checkbox"
+              name="remember_me"
+              value="1"
+              class="w-4 h-4 rounded border-blue-300 text-primary focus:ring-primary focus:ring-offset-0"
+              checked
+            />
+            <span class="text-xs text-slate-600 font-medium">Ghi nhớ đăng nhập</span>
+          </label>
+          <a href="mailto:hotro@kgu.edu.vn?subject=Yêu cầu khôi phục mật khẩu - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU" class="text-xs text-primary hover:text-primary-dark font-bold hover:underline">
+            Quên mật khẩu?
+          </a>
+        </div>
+
+        <!-- Nút Đăng nhập KGU Blue & Orange gradient -->
+        <div class="pt-2">
+          <button
+            type="submit"
+            class="w-full py-3.5 bg-gradient-to-r from-primary via-blue-600 to-accent hover:from-primary-dark hover:to-accent-dark text-white rounded-xl font-bold text-base flex items-center justify-center gap-2 shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all"
+          >
+            <span class="material-symbols-outlined text-xl">login</span>
+            <span>Đăng nhập</span>
+          </button>
+        </div>
+      </form>
+
+      <!-- Gợi ý & Hỗ trợ -->
+      <div class="mt-6 pt-5 border-t border-blue-100">
+        <div class="p-3.5 rounded-xl bg-blue-50/80 border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
+          <span class="material-symbols-outlined text-primary text-base flex-shrink-0 mt-0.5">info</span>
+          <div class="leading-relaxed">
+            <strong class="font-bold text-blue-950">Đăng nhập hệ thống:</strong> Sinh viên và Doanh nghiệp sử dụng email đã đăng ký cùng mật khẩu tương ứng để truy cập WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU.
+          </div>
+        </div>
+      </div>
+
+      <!-- Link đăng ký tài khoản -->
+      <div class="mt-6 text-center text-xs text-slate-600">
+        Chưa có tài khoản?
+        <a href="{% url 'register' %}" class="font-bold text-primary hover:text-primary-dark hover:underline ml-1">
+          Đăng ký ngay &rarr;
+        </a>
+      </div>
+
+    </div>
+
+    <!-- Footer quay về trang chủ -->
+    <div class="mt-6 text-center text-xs text-slate-500">
+      <a href="{% url 'home' %}" class="inline-flex items-center gap-1.5 hover:text-primary font-semibold transition-colors">
+        <span class="material-symbols-outlined text-sm">arrow_back</span> Quay về Trang chủ
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+function togglePasswordVisibility(inputId, iconId) {
+  const input = document.getElementById(inputId);
+  const icon = document.getElementById(iconId);
+  if (input && icon) {
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.textContent = 'visibility_off';
+    } else {
+      input.type = 'password';
+      icon.textContent = 'visibility';
+    }
+  }
+}
+</script>
+{% endblock %}

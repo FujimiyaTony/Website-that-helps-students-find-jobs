@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Tin nhắn - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+  .message-shell {
+    background:
+      radial-gradient(circle at top left, rgba(21, 85, 154, 0.1), transparent 32rem),
+      #f8fafc;
+  }
+  .conversation-card {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  }
+  .conversation-card:hover {
+    border-color: #b9ddf7;
+    box-shadow: 0 14px 30px rgba(71, 34, 147, 0.08);
+    transform: translateY(-1px);
+  }
+{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<main class="message-shell min-h-screen pt-24 pb-16 px-4 sm:px-6">
+  <div class="max-w-4xl mx-auto">
+    <div class="flex items-end justify-between gap-4 mb-7">
+      <div>
+        <p class="text-sm font-semibold text-primary mb-1">Kết nối trực tiếp</p>
+        <h1 class="text-3xl font-extrabold text-slate-900">Tin nhắn</h1>
+        <p class="text-sm text-slate-500 mt-1">Trao đổi giữa sinh viên và nhà tuyển dụng.</p>
+      </div>
+      {% if unread_message_count %}
+      <span class="inline-flex items-center gap-2 rounded-full bg-blue-100 px-3 py-1.5 text-sm font-bold text-primary">
+        <span class="material-symbols-outlined text-base">mark_email_unread</span>
+        {{ unread_message_count }} chưa đọc
+      </span>
+      {% endif %}
+    </div>
+
+    {% if conversations %}
+    <div class="space-y-3">
+      {% for item in conversations %}
+      <a href="{% url 'conversation_detail' item.pk %}" class="conversation-card block rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center font-extrabold flex-shrink-0 overflow-hidden">
+            {% if item.display_image %}<img src="{{ item.display_image }}" alt="" class="w-full h-full object-cover bg-white"/>{% else %}{{ item.display_initial }}{% endif %}
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="font-bold text-slate-900 truncate">{{ item.display_name }}</h2>
+              {% if item.last_message %}
+              <time class="text-xs text-slate-400 flex-shrink-0">{{ item.last_message.created_at|date:"H:i d/m" }}</time>
+              {% endif %}
+            </div>
+            <p class="text-xs text-slate-500 mb-1">{{ item.display_subtitle }}</p>
+            {% if item.last_message %}
+            <p class="text-sm {% if item.unread_count %}font-semibold text-slate-800{% else %}text-slate-500{% endif %} truncate">
+              {% if item.last_message.sender_id == user.id %}Bạn: {% endif %}{{ item.last_message.body }}
+            </p>
+            {% else %}
+            <p class="text-sm text-slate-400 italic">Bắt đầu cuộc trò chuyện</p>
+            {% endif %}
+          </div>
+          {% if item.unread_count %}
+          <span class="min-w-6 h-6 px-1.5 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+            {{ item.unread_count }}
+          </span>
+          {% else %}
+          <span class="material-symbols-outlined text-slate-300">chevron_right</span>
+          {% endif %}
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="rounded-3xl border border-slate-200 bg-white px-6 py-20 text-center shadow-sm">
+      <div class="w-16 h-16 rounded-2xl bg-blue-50 text-primary flex items-center justify-center mx-auto mb-5">
+        <span class="material-symbols-outlined text-3xl">forum</span>
+      </div>
+      <h2 class="text-xl font-bold text-slate-800 mb-2">Chưa có cuộc trò chuyện</h2>
+      {% if user.role == 'student' %}
+      <p class="text-slate-500 mb-6">Bạn có thể nhắn cho nhà tuyển dụng từ trang chi tiết việc làm hoặc đơn ứng tuyển.</p>
+      <a href="{% url 'home' %}" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition">
+        <span class="material-symbols-outlined text-base">search</span>Tìm việc làm
+      </a>
+      {% else %}
+      <p class="text-slate-500 mb-6">Bạn có thể bắt đầu trò chuyện từ trang tìm ứng viên hoặc danh sách đơn ứng tuyển.</p>
+      <a href="{% url 'search_candidates' %}" class="inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-primary-dark transition">
+        <span class="material-symbols-outlined text-base">group_search</span>Tìm ứng viên
+      </a>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</main>
+{% endblock %}

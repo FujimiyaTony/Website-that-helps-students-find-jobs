@@ -1,0 +1,106 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Quản lý Doanh nghiệp - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-4xl font-bold text-slate-900">Quản lý Doanh nghiệp</h1>
+</div>
+
+<!-- Filter -->
+<div class="bg-white rounded-xl p-4 shadow-sm border mb-6">
+  <form method="get" class="flex gap-4 flex-wrap items-end">
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Tìm kiếm</label>
+      <input name="q" value="{{ search }}" placeholder="Tên công ty, email..." class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"/>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Xác minh</label>
+      <select name="verified" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700">
+        <option value="">Tất cả</option>
+        <option value="1" {% if verified == '1' %}selected{% endif %}>Đã xác minh</option>
+        <option value="0" {% if verified == '0' %}selected{% endif %}>Chưa xác minh</option>
+      </select>
+    </div>
+    <button type="submit" class="bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-800 transition">Lọc</button>
+    {% if search or verified %}
+    <a href="{% url 'admin_employers' %}" class="bg-slate-200 text-slate-700 px-5 py-2 rounded-lg font-semibold hover:bg-slate-300 transition">Xóa bộ lọc</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b">
+        <tr>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Công ty</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Trạng thái</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700">Hoạt động</th>
+          <th class="text-left py-4 px-6 font-semibold text-slate-700 text-right">Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in employers %}
+        <tr class="border-b hover:bg-blue-50/50 cursor-pointer" data-href="{% url 'admin_employer_detail' e.pk %}">
+          <td class="py-4 px-6">
+            <div class="flex items-center gap-3">
+              {% if e.logo %}
+                <img src="{{ e.logo.url }}" class="w-10 h-10 rounded object-cover border">
+              {% else %}
+                <div class="w-10 h-10 rounded bg-slate-200 flex items-center justify-center text-slate-500 font-bold border">{{ e.company_name|first|upper }}</div>
+              {% endif %}
+              <div>
+                <a href="{% url 'admin_employer_detail' e.pk %}" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline block">{{ e.company_name }}</a>
+                <p class="text-xs text-slate-500">{{ e.user.email }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-4 px-6">
+            {% if e.is_verified %}
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700 inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">check_circle</span> Đã xác minh
+            </span>
+            {% else %}
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 inline-flex items-center gap-1">
+              <span class="material-symbols-outlined text-[14px]">hourglass_empty</span> Chờ xác minh
+            </span>
+            {% endif %}
+          </td>
+          <td class="py-4 px-6">
+            <p class="text-sm"><span class="font-bold text-slate-800">{{ e.job_count }}</span> tin tuyển</p>
+            <p class="text-sm text-slate-500"><span class="font-bold text-slate-800">{{ e.app_count }}</span> ứng tuyển</p>
+          </td>
+          <td class="py-4 px-6 text-right">
+            <div class="flex items-center justify-end gap-2">
+              <form method="post" action="{% url 'toggle_verify_employer' e.pk %}" class="inline-block">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}"/>
+                <button type="submit" class="px-3 py-1.5 rounded-lg text-xs font-semibold
+                  {% if e.is_verified %}bg-slate-100 text-slate-700 hover:bg-slate-200{% else %}bg-blue-600 text-white hover:bg-blue-700{% endif %} transition">
+                  {% if e.is_verified %}Hủy xác minh{% else %}Xác minh{% endif %}
+                </button>
+              </form>
+              <a href="{% url 'admin_employer_detail' e.pk %}" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition inline-flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">visibility</span> Chi tiết
+              </a>
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="py-12 text-center text-slate-500">Không tìm thấy doanh nghiệp nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'admin_panel/_pagination.html' %}
+</div>
+
+<script>
+  document.querySelectorAll('tr[data-href]').forEach(function (row) {
+    row.addEventListener('click', function (event) {
+      if (event.target.closest('a, button, form, input')) { return; }
+      window.location.href = row.dataset.href;
+    });
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,353 @@
+{% extends 'base.html' %}
+{% block title %}Hồ sơ của tôi - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+/* ===== Hồ sơ sinh viên — bố cục gọn, lưới 8px, màu theo logo KGU ===== */
+.sp { --navy:#15559a; --navy-d:#0a2544; --teal:#00a8b5; --teal-d:#008e9b; --orange:#f37021; --orange-d:#d95a10; --tint:#f0f7fd; --line:#dbe8f4; --ink:#1b2f4b; --muted:#5b7494; --ok:#0b8a55; --bad:#d92d20;
+  max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.5rem 3rem; }
+.sp, .sp * { box-sizing: border-box; }
+.sp .material-symbols-outlined { font-size: 1.25rem; line-height: 1; }
+
+/* --- Đầu trang --- */
+.sp-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-bottom: 1.25rem; }
+.sp-head h1 { margin: 0; font-family: 'Manrope','Inter',sans-serif; font-size: 1.75rem; line-height: 1.2; font-weight: 800; color: var(--navy-d); letter-spacing: -.02em; }
+.sp-head p { margin: .2rem 0 0; font-size: .9rem; color: var(--muted); }
+.sp-head-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+/* --- Nút --- */
+.sp-btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; height: 2.5rem; padding: 0 1rem; border-radius: .75rem; border: 1.5px solid transparent; font-size: .9rem; font-weight: 700; line-height: 1; text-decoration: none; white-space: nowrap; cursor: pointer; transition: background-color .2s ease, border-color .2s ease, transform .2s ease, box-shadow .2s ease; }
+.sp-btn:focus-visible, .sp .sp-input:focus-visible { outline: 3px solid rgba(0,168,181,.45); outline-offset: 2px; }
+.sp-btn--primary { background: linear-gradient(135deg, #15559a, #0d3d70); color: #fff; box-shadow: 0 6px 16px rgba(21,85,154,.28); }
+.sp-btn--primary:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(21,85,154,.34); }
+.sp-btn--cta { background: linear-gradient(135deg, #ff8a3d, #f37021 60%, #d95a10); color: #fff; box-shadow: 0 6px 16px rgba(243,112,33,.32); }
+.sp-btn--cta:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(243,112,33,.4); }
+.sp-btn--ghost { background: #fff; border-color: #b9d7f2; color: var(--navy); }
+.sp-btn--ghost:hover { background: var(--tint); border-color: var(--navy); }
+.sp-btn--soft { background: #e0f6f8; border-color: #9ddde3; color: var(--teal-d); }
+.sp-btn--soft:hover { background: #cdeff2; border-color: var(--teal); }
+.sp-btn--block { width: 100%; }
+
+/* --- Bố cục chính: cột trái cố định 19rem, cột phải co giãn --- */
+.sp-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+@media (min-width: 1024px) { .sp-grid { grid-template-columns: 19rem minmax(0, 1fr); } .sp-side { position: sticky; top: 1rem; } }
+.sp-main { display: grid; gap: 1rem; min-width: 0; }
+
+.sp-card { background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; box-shadow: 0 8px 24px rgba(10,37,68,.06); overflow: hidden; }
+
+/* --- Thẻ nhận diện (cột trái) --- */
+.sp-id { padding: 1.25rem; }
+.sp-id-top { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sp-avatar { position: relative; display: block; width: 6rem; height: 6rem; border-radius: 50%; cursor: pointer; box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--teal), 0 10px 22px rgba(0,168,181,.25); }
+.sp-avatar-img { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #dbe8f4, #c9eef1); color: #7fb2d9; }
+.sp-avatar-img img { width: 100%; height: 100%; object-fit: cover; }
+.sp-avatar-img .material-symbols-outlined { font-size: 3rem; }
+.sp-avatar-edit { position: absolute; right: -.1rem; bottom: -.1rem; width: 2rem; height: 2rem; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--navy); color: #fff; border: 2px solid #fff; box-shadow: 0 4px 10px rgba(21,85,154,.35); transition: background-color .2s ease; }
+.sp-avatar:hover .sp-avatar-edit { background: var(--orange); }
+.sp-avatar-edit .material-symbols-outlined { font-size: 1.05rem; }
+.sp-avatar-hint { margin: .75rem 0 0; font-size: .75rem; color: var(--muted); }
+.sp-avatar-hint label { color: var(--bad); font-weight: 600; cursor: pointer; }
+.sp-name { margin: .5rem 0 0; font-family: 'Manrope','Inter',sans-serif; font-size: 1.25rem; font-weight: 800; line-height: 1.25; color: var(--navy-d); word-break: break-word; }
+.sp-sub { margin: .15rem 0 0; font-size: .875rem; color: var(--muted); }
+.sp-chip { display: inline-flex; align-items: center; gap: .3rem; margin-top: .5rem; padding: .2rem .65rem; border-radius: 999px; background: var(--tint); border: 1px solid var(--line); color: var(--navy); font-size: .75rem; font-weight: 700; }
+.sp-chip .material-symbols-outlined { font-size: .95rem; color: var(--teal); }
+
+.sp-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; margin-top: 1rem; }
+.sp-stat { padding: .6rem .5rem; border-radius: .9rem; background: var(--tint); text-align: center; }
+.sp-stat small { display: block; font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.sp-stat b { display: block; margin-top: .1rem; font-family: 'Manrope','Inter',sans-serif; font-size: 1.5rem; line-height: 1.2; font-weight: 800; }
+.sp-stat--gpa b { color: var(--navy); }
+.sp-stat--year b { color: var(--teal-d); }
+
+.sp-progress { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.sp-progress-row { display: flex; align-items: center; justify-content: space-between; font-size: .82rem; font-weight: 700; color: var(--navy-d); }
+.sp-progress-row b { font-size: .95rem; color: var(--teal-d); }
+.sp-bar { height: .5rem; margin-top: .4rem; border-radius: 999px; background: #dbe8f4; overflow: hidden; }
+.sp-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), var(--navy)); transition: width .4s ease; }
+.sp-bar--full > span { background: linear-gradient(90deg, #0b8a55, #25c28a); }
+.sp-missing { margin: .5rem 0 0; font-size: .75rem; line-height: 1.5; color: var(--muted); }
+.sp-missing b { color: var(--orange-d); font-weight: 700; }
+
+.sp-contact { margin: 1rem 0 0; padding: 1rem 0 0; border-top: 1px solid var(--line); list-style: none; display: grid; gap: .55rem; }
+.sp-contact li { display: flex; align-items: flex-start; gap: .6rem; font-size: .85rem; line-height: 1.4; color: #2c4466; word-break: break-word; }
+.sp-contact .material-symbols-outlined { flex: none; margin-top: .05rem; font-size: 1.1rem; color: var(--teal); }
+.sp-contact .is-empty { color: #98a9bf; font-style: italic; }
+.sp-cvline { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: 1rem; padding: .6rem .75rem; border-radius: .9rem; font-size: .82rem; font-weight: 700; }
+.sp-cvline.is-ok { background: #e7f7ef; color: var(--ok); }
+.sp-cvline.is-no { background: #fff3e8; color: var(--orange-d); }
+.sp-cvline a { color: inherit; text-decoration: underline; }
+
+/* --- Thẻ biểu mẫu (cột phải) --- */
+.sp-sec-head { display: flex; align-items: center; gap: .75rem; padding: .85rem 1.25rem; background: linear-gradient(90deg, var(--tint), #fff); border-bottom: 1px solid var(--line); }
+.sp-sec-ico { flex: none; width: 2.25rem; height: 2.25rem; display: flex; align-items: center; justify-content: center; border-radius: .7rem; background: #e3eefb; color: var(--navy); }
+.sp-sec-ico--teal { background: #e0f6f8; color: var(--teal-d); }
+.sp-sec-ico--orange { background: #ffeedd; color: var(--orange-d); }
+.sp-sec-head h2 { margin: 0; font-family: 'Manrope','Inter',sans-serif; font-size: 1.05rem; line-height: 1.2; font-weight: 800; color: var(--navy-d); }
+.sp-sec-head p { margin: .1rem 0 0; font-size: .78rem; color: var(--muted); }
+.sp-sec-body { padding: 1.25rem; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1rem; }
+.sp-col-12 { grid-column: span 12; } .sp-col-6 { grid-column: span 6; } .sp-col-4 { grid-column: span 4; } .sp-col-3 { grid-column: span 3; } .sp-col-5 { grid-column: span 5; }
+@media (max-width: 720px) { .sp-col-6, .sp-col-4, .sp-col-3, .sp-col-5 { grid-column: span 12; } .sp-col-3.keep, .sp-col-4.keep { grid-column: span 6; } }
+
+.sp-field { min-width: 0; }
+.sp-field > label { display: block; margin: 0 0 .35rem; font-size: .8rem; font-weight: 700; color: #2c4466; }
+.sp-field > label i { color: var(--bad); font-style: normal; }
+.sp-control { position: relative; }
+.sp-control > .material-symbols-outlined { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: #7d9bbd; pointer-events: none; }
+.sp .sp-input { display: block; width: 100%; height: 2.75rem; padding: 0 .9rem; border: 1.5px solid #c9dcef; border-radius: .75rem; background-color: #fff; color: var(--ink); font-family: inherit; font-size: .95rem; line-height: 1.4; box-shadow: none; transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.sp .sp-control .sp-input { padding-left: 2.6rem; }
+.sp .sp-input:hover { border-color: #9fc2e4; }
+.sp .sp-input:focus { outline: none; border-color: var(--teal); background-color: #fff; box-shadow: 0 0 0 4px rgba(0,168,181,.15); }
+.sp .sp-input::placeholder { color: #9db0c7; }
+.sp textarea.sp-input { height: auto; min-height: 6.5rem; padding: .7rem .9rem; line-height: 1.55; resize: vertical; }
+.sp .sp-input[disabled] { background-color: #f1f5f9; color: #6a7f99; cursor: not-allowed; }
+.sp-hint { margin: .35rem 0 0; font-size: .75rem; line-height: 1.4; color: var(--muted); }
+.sp-error { margin: .3rem 0 0; font-size: .78rem; font-weight: 600; color: var(--bad); }
+
+/* --- Tải file CV --- */
+.sp-upload { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; padding: .85rem 1rem; border: 1.5px dashed #9fc2e4; border-radius: 1rem; background: var(--tint); }
+.sp-upload-info { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+.sp-upload-info .material-symbols-outlined { flex: none; width: 2.5rem; height: 2.5rem; display: flex; align-items: center; justify-content: center; border-radius: .8rem; background: #fff; border: 1px solid var(--line); color: var(--navy); font-size: 1.4rem; }
+.sp-upload-info b { display: block; max-width: 22rem; font-size: .9rem; color: var(--navy-d); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sp-upload-info small { display: block; margin-top: .1rem; font-size: .75rem; color: var(--muted); }
+.sp-upload-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.sp-check { display: inline-flex; align-items: center; gap: .35rem; font-size: .8rem; font-weight: 600; color: var(--bad); cursor: pointer; }
+.sp-check input { width: 1rem; height: 1rem; accent-color: var(--bad); }
+.sp-file-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; pointer-events: none; }
+
+/* --- Thanh lưu --- */
+.sp-save { position: sticky; bottom: .75rem; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem .75rem 1.25rem; border: 1px solid var(--line); border-radius: 1.1rem; background: rgba(255,255,255,.96); backdrop-filter: blur(8px); box-shadow: 0 10px 30px rgba(10,37,68,.14); }
+.sp-save p { margin: 0; display: flex; align-items: center; gap: .4rem; font-size: .85rem; color: var(--muted); }
+.sp-save p .material-symbols-outlined { color: var(--teal); }
+.sp-save .sp-btn { height: 2.75rem; padding: 0 1.5rem; font-size: .95rem; }
+.sp-alert { padding: .75rem 1rem; border-radius: 1rem; background: #fef3f2; border: 1px solid #fecdca; color: var(--bad); font-size: .85rem; font-weight: 600; }
+
+/* --- Màn hình hẹp: thẻ nhận diện xếp ngang cho đỡ cao --- */
+@media (max-width: 1023px) {
+  .sp { padding: 1rem 1rem 2.5rem; }
+  .sp-id-top { flex-direction: row; text-align: left; gap: 1rem; align-items: center; }
+  .sp-id-text { min-width: 0; }
+  .sp-avatar-hint { display: none; }
+}
+@media (max-width: 480px) { .sp-head h1 { font-size: 1.5rem; } .sp-save .sp-btn { width: 100%; } }
+{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="sp">
+
+  <!-- Đầu trang -->
+  <div class="sp-head">
+    <div>
+      <h1>Hồ sơ sinh viên</h1>
+      <p>Cập nhật thông tin để nhà tuyển dụng hiểu rõ về bạn.</p>
+    </div>
+    <div class="sp-head-actions">
+      <a href="{% url 'my_applications' %}" class="sp-btn sp-btn--ghost"><span class="material-symbols-outlined">assignment</span>Đơn ứng tuyển</a>
+      <a href="{% url 'cv_builder' %}" class="sp-btn sp-btn--primary"><span class="material-symbols-outlined">{% if has_cv %}edit_document{% else %}add_circle{% endif %}</span>{% if has_cv %}Chỉnh sửa CV{% else %}Tạo CV trực tuyến{% endif %}</a>
+    </div>
+  </div>
+
+  <form id="student-profile-form" class="sp-grid" method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <!-- ============ Cột trái: nhận diện ============ -->
+    <aside class="sp-side">
+      <div class="sp-card sp-id">
+        <div class="sp-id-top">
+          <div>
+            <label class="sp-avatar" for="id_avatar" title="Đổi ảnh đại diện">
+              <span class="sp-avatar-img">
+                <img id="avatarPreview" alt="Ảnh đại diện" {% if profile.avatar %}src="{{ profile.avatar.url }}"{% else %}src="" hidden{% endif %}/>
+                <span id="avatarPlaceholder" class="material-symbols-outlined" {% if profile.avatar %}hidden{% endif %}>person</span>
+              </span>
+              <span class="sp-avatar-edit"><span class="material-symbols-outlined">photo_camera</span></span>
+            </label>
+            <input type="file" name="avatar" id="id_avatar" accept="image/*" class="sp-file-hidden"/>
+          </div>
+          <div class="sp-id-text">
+            <h2 class="sp-name">{{ profile.full_name|default:"Chưa cập nhật" }}</h2>
+            <p class="sp-sub">{{ profile.major|default:"Chưa cập nhật chuyên ngành" }}</p>
+            {% if profile.student_id %}<span class="sp-chip"><span class="material-symbols-outlined">badge</span>MSSV {{ profile.student_id }}</span>{% endif %}
+          </div>
+        </div>
+        <p class="sp-avatar-hint">Bấm vào ảnh để đổi{% if profile.avatar %} · <label><input type="checkbox" name="avatar-clear" id="avatar-clear" style="accent-color:#d92d20"/> Xóa ảnh</label>{% endif %}</p>
+
+        <div class="sp-stats">
+          <div class="sp-stat sp-stat--gpa"><small>GPA</small><b>{{ profile.gpa|default:"--" }}</b></div>
+          <div class="sp-stat sp-stat--year"><small>Tốt nghiệp</small><b>{{ profile.graduation_year|default:"--" }}</b></div>
+        </div>
+
+        <div class="sp-progress">
+          <div class="sp-progress-row"><span>Hồ sơ hoàn thiện</span><b>{{ completion }}%</b></div>
+          <div class="sp-bar {% if completion == 100 %}sp-bar--full{% endif %}"><span style="width: {{ completion }}%"></span></div>
+          {% if missing_fields %}<p class="sp-missing">Còn thiếu: <b>{{ missing_fields|join:", " }}</b></p>{% else %}<p class="sp-missing"><b style="color:#0b8a55">Tuyệt vời!</b> Hồ sơ của bạn đã đầy đủ.</p>{% endif %}
+        </div>
+
+        <ul class="sp-contact">
+          <li><span class="material-symbols-outlined">mail</span><span>{{ user.email }}</span></li>
+          <li><span class="material-symbols-outlined">call</span>{% if profile.phone %}<span>{{ profile.phone }}</span>{% else %}<span class="is-empty">Chưa có số điện thoại</span>{% endif %}</li>
+          <li><span class="material-symbols-outlined">location_on</span>{% if profile.address %}<span>{{ profile.address }}</span>{% else %}<span class="is-empty">Chưa có địa chỉ</span>{% endif %}</li>
+        </ul>
+
+        {% if has_cv %}
+        <div class="sp-cvline is-ok"><span>CV trực tuyến: đã có</span><a href="{% url 'cv_builder' %}">Chỉnh sửa</a></div>
+        {% else %}
+        <div class="sp-cvline is-no"><span>Chưa có CV trực tuyến</span><a href="{% url 'cv_builder' %}">Tạo ngay</a></div>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- ============ Cột phải: biểu mẫu ============ -->
+    <div class="sp-main">
+
+      {% if form.errors %}<div class="sp-alert" role="alert">Vui lòng kiểm tra lại các ô được đánh dấu bên dưới.</div>{% endif %}
+
+      <!-- Thông tin cá nhân -->
+      <section class="sp-card">
+        <header class="sp-sec-head">
+          <span class="sp-sec-ico"><span class="material-symbols-outlined">person</span></span>
+          <div><h2>Thông tin cá nhân</h2><p>Họ tên, mã sinh viên và cách liên hệ</p></div>
+        </header>
+        <div class="sp-sec-body">
+          <div class="sp-field sp-col-6">
+            <label for="{{ form.full_name.id_for_label }}">Họ và tên <i>*</i></label>
+            <div class="sp-control"><span class="material-symbols-outlined">badge</span>{{ form.full_name }}</div>
+            {% for e in form.full_name.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="sp-field sp-col-6">
+            <label for="{{ form.student_id.id_for_label }}">Mã sinh viên</label>
+            <div class="sp-control"><span class="material-symbols-outlined">id_card</span>{{ form.student_id }}</div>
+            {% for e in form.student_id.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="sp-field sp-col-6">
+            <label for="{{ form.phone.id_for_label }}">Số điện thoại</label>
+            <div class="sp-control"><span class="material-symbols-outlined">call</span>{{ form.phone }}</div>
+            {% for e in form.phone.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="sp-field sp-col-6">
+            <label for="sp_email">Email đăng nhập</label>
+            <div class="sp-control"><span class="material-symbols-outlined">mail</span><input type="email" id="sp_email" class="sp-input" value="{{ user.email }}" disabled/></div>
+          </div>
+          <div class="sp-field sp-col-12">
+            <label for="{{ form.address.id_for_label }}">Địa chỉ</label>
+            <div class="sp-control"><span class="material-symbols-outlined">location_on</span>{{ form.address }}</div>
+            {% for e in form.address.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Học thuật -->
+      <section class="sp-card">
+        <header class="sp-sec-head">
+          <span class="sp-sec-ico sp-sec-ico--teal"><span class="material-symbols-outlined">school</span></span>
+          <div><h2>Thông tin học thuật</h2><p>Chuyên ngành, năm tốt nghiệp và GPA</p></div>
+        </header>
+        <div class="sp-sec-body">
+          <div class="sp-field sp-col-6">
+            <label for="{{ form.major.id_for_label }}">Chuyên ngành</label>
+            <div class="sp-control"><span class="material-symbols-outlined">menu_book</span>{{ form.major }}</div>
+            {% for e in form.major.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="sp-field sp-col-3 keep">
+            <label for="{{ form.graduation_year.id_for_label }}">Năm tốt nghiệp</label>
+            <div class="sp-control"><span class="material-symbols-outlined">event</span>{{ form.graduation_year }}</div>
+            {% for e in form.graduation_year.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="sp-field sp-col-3 keep">
+            <label for="{{ form.gpa.id_for_label }}">GPA (thang 4)</label>
+            <div class="sp-control"><span class="material-symbols-outlined">grade</span>{{ form.gpa }}</div>
+            {% for e in form.gpa.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Kỹ năng & giới thiệu -->
+      <section class="sp-card">
+        <header class="sp-sec-head">
+          <span class="sp-sec-ico sp-sec-ico--orange"><span class="material-symbols-outlined">psychology</span></span>
+          <div><h2>Kỹ năng &amp; giới thiệu</h2><p>Điểm mạnh giúp bạn nổi bật với nhà tuyển dụng</p></div>
+        </header>
+        <div class="sp-sec-body">
+          <div class="sp-field sp-col-12">
+            <label for="{{ form.skills.id_for_label }}">Kỹ năng</label>
+            <div class="sp-control"><span class="material-symbols-outlined">bolt</span>{{ form.skills }}</div>
+            <p class="sp-hint">Phân cách bằng dấu phẩy. Ví dụ: Python, Thiết kế UI/UX, Giao tiếp tiếng Anh</p>
+            {% for e in form.skills.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+          <div class="sp-field sp-col-12">
+            <label for="{{ form.bio.id_for_label }}">Giới thiệu bản thân</label>
+            {{ form.bio }}
+            {% for e in form.bio.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- CV đính kèm -->
+      <section class="sp-card">
+        <header class="sp-sec-head">
+          <span class="sp-sec-ico"><span class="material-symbols-outlined">attach_file</span></span>
+          <div><h2>CV đính kèm</h2><p>Tải file có sẵn, hoặc <a href="{% url 'cv_builder' %}" style="color:#15559a;font-weight:700">tạo CV trực tuyến</a> để ứng tuyển nhanh hơn</p></div>
+        </header>
+        <div class="sp-sec-body">
+          <div class="sp-field sp-col-12">
+            <div class="sp-upload">
+              <div class="sp-upload-info">
+                <span class="material-symbols-outlined">description</span>
+                <div>
+                  <b id="cvName">{% if profile.cv_file %}{{ profile.cv_filename }}{% else %}Chưa có file CV{% endif %}</b>
+                  <small>PDF, DOC hoặc DOCX · tối đa 5MB</small>
+                </div>
+              </div>
+              <div class="sp-upload-actions">
+                {% if profile.cv_file %}<a href="{{ profile.cv_file.url }}" target="_blank" rel="noopener" class="sp-btn sp-btn--ghost">Xem</a>{% endif %}
+                <label for="id_cv_file" class="sp-btn sp-btn--soft"><span class="material-symbols-outlined">upload_file</span>Chọn file</label>
+                <input type="file" name="cv_file" id="id_cv_file" accept=".pdf,.doc,.docx" class="sp-file-hidden"/>
+                {% if profile.cv_file %}<label class="sp-check"><input type="checkbox" name="cv_file-clear" id="cv_file-clear"/>Gỡ file</label>{% endif %}
+              </div>
+            </div>
+            {% for e in form.cv_file.errors %}<p class="sp-error">{{ e }}</p>{% endfor %}
+            {% for e in form.avatar.errors %}<p class="sp-error">Ảnh đại diện: {{ e }}</p>{% endfor %}
+          </div>
+        </div>
+      </section>
+
+      <!-- Thanh lưu -->
+      <div class="sp-save">
+        <p><span class="material-symbols-outlined">info</span>Nhớ bấm lưu để cập nhật thay đổi.</p>
+        <button type="submit" class="sp-btn sp-btn--cta"><span class="material-symbols-outlined">save</span>Lưu thay đổi</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  (function () {
+    var avatar = document.getElementById('id_avatar');
+    var preview = document.getElementById('avatarPreview');
+    var placeholder = document.getElementById('avatarPlaceholder');
+    if (avatar) {
+      avatar.addEventListener('change', function () {
+        var file = avatar.files && avatar.files[0];
+        if (!file) { return; }
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+        if (placeholder) { placeholder.hidden = true; }
+        var clear = document.getElementById('avatar-clear');
+        if (clear) { clear.checked = false; }
+      });
+    }
+    var cv = document.getElementById('id_cv_file');
+    var cvName = document.getElementById('cvName');
+    if (cv && cvName) {
+      cv.addEventListener('change', function () {
+        var file = cv.files && cv.files[0];
+        if (file) {
+          cvName.textContent = file.name + ' (chưa lưu)';
+          var clear = document.getElementById('cv_file-clear');
+          if (clear) { clear.checked = false; }
+        }
+      });
+    }
+  })();
+</script>
+{% endblock %}

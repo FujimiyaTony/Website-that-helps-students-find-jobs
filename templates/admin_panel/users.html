@@ -1,0 +1,110 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Quản lý người dùng - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex flex-wrap items-end justify-between gap-3 mb-6">
+  <div>
+    <h1 class="text-3xl font-bold text-slate-900">Quản lý người dùng</h1>
+    <p class="text-slate-500 text-sm mt-1">Bấm vào một tài khoản để xem chi tiết, hoạt động và khóa / mở khóa.</p>
+  </div>
+  <div class="flex gap-2 text-sm">
+    <span class="px-3 py-1.5 rounded-full bg-blue-50 text-blue-700 font-semibold">{{ page_obj.paginator.count }} tài khoản</span>
+    {% if locked_total %}<a href="?status=locked" class="px-3 py-1.5 rounded-full bg-red-50 text-red-700 font-semibold hover:bg-red-100">{{ locked_total }} đã khóa</a>{% endif %}
+  </div>
+</div>
+
+<!-- Bộ lọc -->
+<div class="bg-white rounded-xl p-4 shadow-sm border mb-6">
+  <form method="get" class="flex gap-4 flex-wrap items-end">
+    <div class="min-w-[16rem] flex-1">
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Tìm kiếm</label>
+      <input name="q" value="{{ search }}" placeholder="Email, họ tên hoặc tên công ty..." class="w-full px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"/>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Vai trò</label>
+      <select name="role" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700">
+        <option value="">Tất cả</option>
+        <option value="student" {% if role_filter == 'student' %}selected{% endif %}>Sinh viên</option>
+        <option value="employer" {% if role_filter == 'employer' %}selected{% endif %}>Doanh nghiệp</option>
+        <option value="admin" {% if role_filter == 'admin' %}selected{% endif %}>Admin</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm font-semibold text-slate-700 mb-1">Trạng thái</label>
+      <select name="status" class="px-4 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700">
+        <option value="">Tất cả</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Hoạt động</option>
+        <option value="locked" {% if status_filter == 'locked' %}selected{% endif %}>Đã khóa</option>
+      </select>
+    </div>
+    <button type="submit" class="bg-blue-700 text-white px-5 py-2 rounded-lg font-semibold hover:bg-blue-800 transition">Lọc</button>
+    {% if search or role_filter or status_filter %}<a href="{% url 'admin_users' %}" class="bg-slate-200 text-slate-700 px-5 py-2 rounded-lg font-semibold hover:bg-slate-300 transition">Xóa bộ lọc</a>{% endif %}
+  </form>
+</div>
+
+<div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-sm">
+      <thead class="bg-slate-50 border-b">
+        <tr>
+          <th class="text-left py-3 px-6 font-semibold text-slate-700">Người dùng</th>
+          <th class="text-left py-3 px-6 font-semibold text-slate-700">Vai trò</th>
+          <th class="text-left py-3 px-6 font-semibold text-slate-700">Ngày tạo</th>
+          <th class="text-left py-3 px-6 font-semibold text-slate-700">Đăng nhập gần nhất</th>
+          <th class="text-left py-3 px-6 font-semibold text-slate-700">Trạng thái</th>
+          <th class="text-right py-3 px-6 font-semibold text-slate-700">Hành động</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr class="border-b hover:bg-blue-50/50 cursor-pointer" data-href="{% url 'admin_user_detail' u.pk %}">
+          <td class="py-3 px-6">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-600 to-cyan-400 text-white flex items-center justify-center font-bold flex-shrink-0">{{ u.display_name|first|upper }}</div>
+              <div class="min-w-0">
+                <a href="{% url 'admin_user_detail' u.pk %}" class="font-semibold text-slate-900 hover:text-blue-700 hover:underline block truncate">{{ u.display_name }}</a>
+                <p class="text-xs text-slate-500 truncate">{{ u.email }}</p>
+              </div>
+            </div>
+          </td>
+          <td class="py-3 px-6">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold {% if u.role == 'admin' %}bg-blue-100 text-blue-800{% elif u.role == 'employer' %}bg-orange-100 text-orange-800{% else %}bg-green-100 text-green-700{% endif %}">{{ u.get_role_display }}</span>
+          </td>
+          <td class="py-3 px-6 text-slate-500">{{ u.created_at|date:"d/m/Y" }}</td>
+          <td class="py-3 px-6 text-slate-500">{% if u.last_login %}{{ u.last_login|date:"d/m/Y H:i" }}{% else %}<span class="text-slate-400">Chưa từng</span>{% endif %}</td>
+          <td class="py-3 px-6">
+            {% if u.is_banned %}<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-red-100 text-red-700">Đã khóa</span>{% else %}<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700">Hoạt động</span>{% endif %}
+          </td>
+          <td class="py-3 px-6">
+            <div class="flex items-center justify-end gap-2">
+              <a href="{% url 'admin_user_detail' u.pk %}" class="px-3 py-1 rounded text-xs font-semibold bg-blue-50 text-blue-700 hover:bg-blue-100 transition">Chi tiết</a>
+              {% if u != request.user %}
+              <form method="post" action="{% url 'toggle_ban_user' u.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="next" value="{{ request.get_full_path }}"/>
+                <button type="submit" class="px-3 py-1 rounded text-xs font-semibold transition {% if u.is_banned %}bg-green-100 text-green-700 hover:bg-green-200{% else %}bg-red-100 text-red-700 hover:bg-red-200{% endif %}">{% if u.is_banned %}Mở khóa{% else %}Khóa{% endif %}</button>
+              </form>
+              {% else %}
+              <span class="text-slate-400 text-xs">Bạn</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="6" class="py-12 text-center text-slate-500">Không tìm thấy người dùng nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% include 'admin_panel/_pagination.html' %}
+</div>
+
+<script>
+  document.querySelectorAll('tr[data-href]').forEach(function (row) {
+    row.addEventListener('click', function (event) {
+      if (event.target.closest('a, button, form, input')) { return; }
+      window.location.href = row.dataset.href;
+    });
+  });
+</script>
+{% endblock %}

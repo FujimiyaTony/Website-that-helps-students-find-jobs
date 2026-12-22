@@ -1,0 +1,152 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Tổng quan - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="flex items-center justify-between mb-8">
+  <h1 class="text-4xl font-bold text-slate-900">Tổng quan hệ thống</h1>
+</div>
+
+<!-- Stats Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+  <!-- Users -->
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+    <div class="w-14 h-14 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
+      <span class="material-symbols-outlined text-3xl text-blue-700">group</span>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Tổng người dùng</p>
+      <div class="flex items-end gap-2">
+        <span class="text-3xl font-bold text-slate-900">{{ stats.total_users }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Employers -->
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+    <div class="w-14 h-14 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
+      <span class="material-symbols-outlined text-3xl text-primary">business</span>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Doanh nghiệp</p>
+      <div class="flex items-end gap-2">
+        <span class="text-3xl font-bold text-slate-900">{{ stats.total_companies }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Jobs -->
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+    <div class="w-14 h-14 rounded-xl bg-green-100 flex items-center justify-center flex-shrink-0">
+      <span class="material-symbols-outlined text-3xl text-green-700">work</span>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Việc làm đang mở</p>
+      <div class="flex items-end gap-2">
+        <span class="text-3xl font-bold text-slate-900">{{ stats.active_jobs }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Applications -->
+  <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+    <div class="w-14 h-14 rounded-xl bg-orange-100 flex items-center justify-center flex-shrink-0">
+      <span class="material-symbols-outlined text-3xl text-orange-700">assignment</span>
+    </div>
+    <div>
+      <p class="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Lượt ứng tuyển</p>
+      <div class="flex items-end gap-2">
+        <span class="text-3xl font-bold text-slate-900">{{ stats.total_applications }}</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-2 gap-8">
+  <!-- Pending Jobs -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+      <h2 class="text-xl font-bold text-slate-900">Tin tuyển dụng chờ duyệt</h2>
+      <span class="px-3 py-1 bg-orange-100 text-orange-700 font-bold rounded-full text-sm">{{ stats.pending_jobs }}</span>
+    </div>
+    <div class="p-0">
+      {% if pending_jobs %}
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 border-b border-slate-100 text-slate-600">
+          <tr>
+            <th class="px-6 py-3 font-semibold">Chức vụ</th>
+            <th class="px-6 py-3 font-semibold">Công ty</th>
+            <th class="px-6 py-3 font-semibold text-right">Hành động</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for job in pending_jobs %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-4 font-medium text-slate-900"><a href="{% url 'admin_job_detail' job.pk %}" class="hover:text-blue-700 hover:underline">{{ job.title }}</a></td>
+            <td class="px-6 py-4 text-slate-600">{{ job.employer.company_name }}</td>
+            <td class="px-6 py-4 text-right">
+              <a href="{% url 'admin_job_detail' job.pk %}" class="text-blue-600 font-medium hover:underline">Xem & Duyệt</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="p-8 text-center text-slate-500">
+        <span class="material-symbols-outlined text-4xl mb-2 text-slate-300">check_circle</span>
+        <p>Không có tin tuyển dụng nào đang chờ duyệt.</p>
+      </div>
+      {% endif %}
+    </div>
+    <div class="p-4 border-t border-slate-100 bg-slate-50">
+      <a href="{% url 'admin_jobs' %}" class="text-sm font-semibold text-blue-700 flex items-center justify-center gap-1 hover:text-blue-800">
+        Xem tất cả tin tuyển dụng <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Recent Users -->
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <div class="p-6 border-b border-slate-100">
+      <h2 class="text-xl font-bold text-slate-900">Người dùng mới đăng ký</h2>
+    </div>
+    <div class="p-0">
+      {% if recent_users %}
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 border-b border-slate-100 text-slate-600">
+          <tr>
+            <th class="px-6 py-3 font-semibold">Email</th>
+            <th class="px-6 py-3 font-semibold">Vai trò</th>
+            <th class="px-6 py-3 font-semibold">Ngày đăng ký</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100">
+          {% for u in recent_users %}
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="px-6 py-4 font-medium text-slate-900"><a href="{% url 'admin_user_detail' u.pk %}" class="hover:text-blue-700 hover:underline">{{ u.email }}</a></td>
+            <td class="px-6 py-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                {% if u.role == 'admin' %}bg-blue-100 text-primary
+                {% elif u.role == 'employer' %}bg-blue-100 text-blue-700
+                {% else %}bg-green-100 text-green-700{% endif %}">
+                {{ u.get_role_display }}
+              </span>
+            </td>
+            <td class="px-6 py-4 text-slate-500">{{ u.created_at|date:"d/m/Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="p-8 text-center text-slate-500">
+        <p>Chưa có người dùng nào.</p>
+      </div>
+      {% endif %}
+    </div>
+    <div class="p-4 border-t border-slate-100 bg-slate-50">
+      <a href="{% url 'admin_users' %}" class="text-sm font-semibold text-blue-700 flex items-center justify-center gap-1 hover:text-blue-800">
+        Quản lý tất cả người dùng <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

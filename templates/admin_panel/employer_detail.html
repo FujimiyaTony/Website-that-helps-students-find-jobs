@@ -1,0 +1,121 @@
+{% extends 'admin_panel/base_admin.html' %}
+{% block title %}Chi tiết Doanh nghiệp - Admin{% endblock %}
+
+{% block admin_content %}
+<div class="mb-6 flex items-center justify-between">
+  <div>
+    <a href="{% url 'admin_employers' %}" class="text-blue-600 hover:text-blue-800 flex items-center gap-1 text-sm font-semibold mb-2">
+      <span class="material-symbols-outlined text-[18px]">arrow_back</span> Quay lại danh sách
+    </a>
+    <h1 class="text-3xl font-bold text-slate-900 flex items-center gap-3">
+      {% if employer.logo %}
+        <img src="{{ employer.logo.url }}" class="w-12 h-12 rounded object-cover border">
+      {% else %}
+        <div class="w-12 h-12 rounded bg-slate-200 flex items-center justify-center text-slate-500 font-bold border">{{ employer.company_name|first|upper }}</div>
+      {% endif %}
+      {{ employer.company_name }}
+    </h1>
+  </div>
+  <div class="flex gap-3">
+    <form method="post" action="{% url 'toggle_verify_employer' employer.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="px-5 py-2.5 rounded-lg font-semibold shadow-sm transition flex items-center gap-2
+        {% if employer.is_verified %}bg-white border border-slate-300 text-slate-700 hover:bg-slate-50{% else %}bg-blue-600 text-white hover:bg-blue-700{% endif %}">
+        {% if employer.is_verified %}
+          <span class="material-symbols-outlined text-[18px]">cancel</span> Hủy xác minh
+        {% else %}
+          <span class="material-symbols-outlined text-[18px]">verified</span> Xác minh công ty
+        {% endif %}
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="grid lg:grid-cols-3 gap-6 mb-8">
+  <div class="lg:col-span-1">
+    <div class="bg-white rounded-xl shadow-sm border p-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-4 border-b pb-2">Thông tin liên hệ</h2>
+      <div class="space-y-4">
+        <div>
+          <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mb-1">Trạng thái</p>
+          {% if employer.is_verified %}
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-green-100 text-green-700 inline-flex items-center gap-1">Đã xác minh</span>
+          {% else %}
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700 inline-flex items-center gap-1">Chờ xác minh</span>
+          {% endif %}
+        </div>
+        <div>
+          <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mb-1">Tài khoản</p>
+          <p class="font-medium text-slate-900">{{ employer.user.email }}</p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mb-1">Website</p>
+          {% if employer.website %}
+            <a href="{{ employer.website }}" target="_blank" class="text-blue-600 hover:underline font-medium break-all">{{ employer.website }}</a>
+          {% else %}
+            <p class="text-slate-400 italic">Chưa cập nhật</p>
+          {% endif %}
+        </div>
+        <div>
+          <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mb-1">Địa điểm</p>
+          <p class="text-slate-900">{% if employer.location %}{{ employer.location }}{% else %}<span class="text-slate-400 italic">Chưa cập nhật</span>{% endif %}</p>
+        </div>
+        <div>
+          <p class="text-sm text-slate-500 font-semibold uppercase tracking-wider mb-1">Ngày tham gia</p>
+          <p class="text-slate-900">{{ employer.user.created_at|date:"d/m/Y H:i" }}</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lg:col-span-2">
+    <div class="bg-white rounded-xl shadow-sm border p-6 mb-6">
+      <h2 class="text-lg font-bold text-slate-900 mb-4 border-b pb-2">Giới thiệu công ty</h2>
+      {% if employer.description %}
+        <div class="prose text-slate-700 max-w-none text-sm">{{ employer.description|linebreaks }}</div>
+      {% else %}
+        <p class="text-slate-400 italic">Doanh nghiệp chưa cập nhật phần giới thiệu.</p>
+      {% endif %}
+    </div>
+
+    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
+      <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+        <h2 class="text-lg font-bold text-slate-900">Tin tuyển dụng ({{ jobs|length }})</h2>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50 border-b">
+            <tr>
+              <th class="text-left py-3 px-6 font-semibold text-slate-700">Chức vụ</th>
+              <th class="text-left py-3 px-6 font-semibold text-slate-700">Trạng thái</th>
+              <th class="text-left py-3 px-6 font-semibold text-slate-700">Lượt ứng tuyển</th>
+              <th class="text-left py-3 px-6 font-semibold text-slate-700">Ngày đăng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for job in jobs %}
+            <tr class="border-b hover:bg-slate-50">
+              <td class="py-3 px-6 font-medium text-blue-700 hover:underline">
+                <a href="{% url 'admin_job_detail' job.pk %}">{{ job.title }}</a>
+              </td>
+              <td class="py-3 px-6">
+                <span class="px-2 py-0.5 rounded-full text-xs font-semibold
+                  {% if job.status == 'active' %}bg-green-100 text-green-700
+                  {% elif job.status == 'pending' %}bg-orange-100 text-orange-700
+                  {% else %}bg-slate-100 text-slate-600{% endif %}">
+                  {{ job.get_status_display }}
+                </span>
+              </td>
+              <td class="py-3 px-6 font-medium text-slate-700">{{ job.app_count }}</td>
+              <td class="py-3 px-6 text-slate-500">{{ job.created_at|date:"d/m/Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="4" class="py-8 text-center text-slate-500">Doanh nghiệp chưa đăng tin tuyển dụng nào.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

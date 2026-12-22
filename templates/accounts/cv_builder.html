@@ -1,0 +1,408 @@
+{% extends 'base.html' %}
+{% block title %}CV Builder - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+.section-card { background: white; border-radius: 1.25rem; border: 1px solid #cfe0f0; box-shadow: 0 8px 24px rgba(10,37,68,0.10); overflow: hidden; margin-bottom: 1.5rem; transition: box-shadow 0.3s ease; }
+.section-card:hover { box-shadow: 0 14px 34px rgba(10,37,68,0.15); }
+.section-header { display: flex; align-items: center; gap: 0.875rem; padding: 1.125rem 1.5rem; border-bottom: 1px solid #cfe0f0; background: linear-gradient(to right, #e5d9ff, #f5f1ff); }
+.section-icon { width: 2.25rem; height: 2.25rem; border-radius: 0.625rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.section-body { padding: 1.5rem; }
+.entry-card { background: #f0f7fd; border: 1px solid #b9ddf7; border-radius: 0.75rem; padding: 1rem 1.25rem; margin-bottom: 0.75rem; display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; transition: border-color 0.2s; }
+.entry-card:hover { border-color: #15559a; }
+.tab-btn { padding: 0.625rem 1.25rem; border-radius: 0.75rem; font-weight: 600; font-size: 0.875rem; cursor: pointer; transition: all 0.2s; border: 2px solid transparent; }
+.tab-btn.active { background: linear-gradient(135deg, #15559a, #00a8b5); color: white; box-shadow: 0 6px 16px rgba(21,85,154,0.25); }
+.tab-btn:not(.active) { background: white; color: #64748b; border-color: #e2e8f0; }
+.tab-btn:not(.active):hover { border-color: #15559a; color: #15559a; }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+.form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 640px) { .form-grid-2 { grid-template-columns: 1fr; } }
+.label-std { display: block; font-size: 0.8125rem; font-weight: 600; color: #374151; margin-bottom: 0.4rem; letter-spacing: 0.01em; }
+{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-4 lg:px-10 min-h-screen bg-slate-50">
+  <div class="max-w-5xl mx-auto">
+
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8 pt-4">
+      <div>
+        <h1 class="text-3xl font-bold text-blue-900">📄 CV Builder</h1>
+        <p class="text-slate-500 mt-1">Tạo CV trực tuyến chuyên nghiệp để nộp hồ sơ ứng tuyển</p>
+      </div>
+      <div class="flex gap-3">
+        <a href="{% url 'cv_preview' %}" class="flex items-center gap-2 px-5 py-2.5 bg-white border-2 border-blue-200 text-blue-700 rounded-xl font-semibold hover:border-blue-500 hover:bg-blue-50 transition-all shadow-sm">
+          <span class="material-symbols-outlined text-base">visibility</span> Xem Preview
+        </a>
+        <a href="{% url 'cv_export_pdf' %}" class="flex items-center gap-2 px-5 py-2.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-lg hover:-translate-y-0.5 hover:shadow-xl transition-all">
+          <span class="material-symbols-outlined text-base">download</span> Xuất PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="flex flex-wrap gap-2 mb-6" id="cv-tabs">
+      <button class="tab-btn active" onclick="showTab('tab-overview', this)">
+        <span class="material-symbols-outlined text-sm align-middle">person</span> Tổng quan
+      </button>
+      <button class="tab-btn" onclick="showTab('tab-experience', this)">
+        <span class="material-symbols-outlined text-sm align-middle">work</span> Kinh nghiệm
+      </button>
+      <button class="tab-btn" onclick="showTab('tab-education', this)">
+        <span class="material-symbols-outlined text-sm align-middle">school</span> Học vấn
+      </button>
+      <button class="tab-btn" onclick="showTab('tab-skills', this)">
+        <span class="material-symbols-outlined text-sm align-middle">star</span> Kỹ năng & Chứng chỉ
+      </button>
+    </div>
+
+    <!-- TAB: Tổng quan -->
+    <div class="tab-panel active" id="tab-overview">
+
+      <!-- Thông tin cá nhân (từ profile, chỉ đọc) -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon bg-blue-100"><span class="material-symbols-outlined text-blue-700 text-base">badge</span></div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Thông tin cá nhân</h2>
+            <p class="text-xs text-slate-400">Được lấy từ hồ sơ của bạn · <a href="{% url 'profile' %}" class="text-blue-600 hover:underline">Chỉnh sửa hồ sơ</a></p>
+          </div>
+        </div>
+        <div class="section-body grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+            <span class="material-symbols-outlined text-slate-400">person</span>
+            <div>
+              <p class="text-xs text-slate-400">Họ và tên</p>
+              <p class="font-semibold text-slate-800">{{ student.full_name|default:"Chưa cập nhật" }}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+            <span class="material-symbols-outlined text-slate-400">mail</span>
+            <div>
+              <p class="text-xs text-slate-400">Email</p>
+              <p class="font-semibold text-slate-800">{{ student.user.email }}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+            <span class="material-symbols-outlined text-slate-400">call</span>
+            <div>
+              <p class="text-xs text-slate-400">Điện thoại</p>
+              <p class="font-semibold text-slate-800">{{ student.phone|default:"Chưa cập nhật" }}</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+            <span class="material-symbols-outlined text-slate-400">school</span>
+            <div>
+              <p class="text-xs text-slate-400">Chuyên ngành · GPA</p>
+              <p class="font-semibold text-slate-800">{{ student.major|default:"--" }} · {{ student.gpa|default:"--" }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mục tiêu & Thông tin bổ sung -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon bg-cyan-100"><span class="material-symbols-outlined text-cyan-700 text-base">lightbulb</span></div>
+          <h2 class="text-base font-bold text-slate-900">Mục tiêu & Thông tin bổ sung</h2>
+        </div>
+        <div class="section-body">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="save_overview">
+            <div class="space-y-4 no-icon">
+              <div>
+                <label class="label-std">{{ cv_form.objective.label }}</label>
+                {{ cv_form.objective }}
+              </div>
+              <div>
+                <label class="label-std">{{ cv_form.languages.label }}</label>
+                {{ cv_form.languages }}
+                <p class="text-xs text-slate-400 mt-1">Ví dụ: Tiếng Anh (B2), Tiếng Nhật (N3)</p>
+              </div>
+              <div>
+                <label class="label-std">{{ cv_form.activities.label }}</label>
+                {{ cv_form.activities }}
+              </div>
+              <div>
+                <label class="label-std">{{ cv_form.references.label }}</label>
+                {{ cv_form.references }}
+              </div>
+            </div>
+            <div class="mt-5">
+              <button type="submit" class="flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold hover:-translate-y-0.5 hover:shadow-lg transition-all">
+                <span class="material-symbols-outlined text-base">save</span> Lưu thông tin
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Kinh nghiệm -->
+    <div class="tab-panel" id="tab-experience">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon bg-orange-100"><span class="material-symbols-outlined text-orange-600 text-base">work</span></div>
+          <h2 class="text-base font-bold text-slate-900">Kinh nghiệm làm việc</h2>
+        </div>
+        <div class="section-body">
+
+          <!-- Danh sách kinh nghiệm đã thêm -->
+          {% for exp in experiences %}
+          <div class="entry-card">
+            <div class="flex-1">
+              <p class="font-bold text-slate-900">{{ exp.position }}</p>
+              <p class="text-sm text-blue-700 font-medium">{{ exp.company }}</p>
+              <p class="text-xs text-slate-400 mt-0.5">
+                {{ exp.start_date|date:"m/Y" }} —
+                {% if exp.is_current %}Hiện tại{% else %}{{ exp.end_date|date:"m/Y"|default:"?" }}{% endif %}
+              </p>
+              {% if exp.description %}
+              <p class="text-sm text-slate-500 mt-1 line-clamp-2">{{ exp.description }}</p>
+              {% endif %}
+            </div>
+            <form method="post" class="flex-shrink-0">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_exp_{{ exp.pk }}">
+              <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors p-1" onclick="return confirm('Xóa kinh nghiệm này?')">
+                <span class="material-symbols-outlined text-lg">delete</span>
+              </button>
+            </form>
+          </div>
+          {% empty %}
+          <div class="text-center py-8 text-slate-400">
+            <span class="material-symbols-outlined text-4xl block mb-2">work_off</span>
+            <p class="text-sm">Chưa có kinh nghiệm. Thêm kinh nghiệm đầu tiên bên dưới.</p>
+          </div>
+          {% endfor %}
+
+          <!-- Form thêm mới -->
+          <details class="mt-4 group">
+            <summary class="flex items-center gap-2 cursor-pointer text-blue-700 font-semibold py-2 select-none">
+              <span class="material-symbols-outlined text-base group-open:rotate-90 transition-transform">add_circle</span>
+              Thêm kinh nghiệm mới
+            </summary>
+            <form method="post" class="mt-4 bg-blue-50 rounded-xl p-4 no-icon">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add_experience">
+              <div class="form-grid-2 mb-3">
+                <div>
+                  <label class="label-std">{{ exp_form.position.label }}</label>
+                  {{ exp_form.position }}
+                </div>
+                <div>
+                  <label class="label-std">{{ exp_form.company.label }}</label>
+                  {{ exp_form.company }}
+                </div>
+                <div>
+                  <label class="label-std">{{ exp_form.start_date.label }}</label>
+                  {{ exp_form.start_date }}
+                </div>
+                <div>
+                  <label class="label-std">{{ exp_form.end_date.label }} <span class="text-slate-400 font-normal">(để trống nếu đang làm)</span></label>
+                  {{ exp_form.end_date }}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mb-3">
+                {{ exp_form.is_current }} <label class="label-std !mb-0">{{ exp_form.is_current.label }}</label>
+              </div>
+              <div class="mb-4">
+                <label class="label-std">{{ exp_form.description.label }}</label>
+                {{ exp_form.description }}
+              </div>
+              <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-blue-900 text-white rounded-xl font-semibold hover:bg-blue-800 transition-all">
+                <span class="material-symbols-outlined text-base">add</span> Thêm kinh nghiệm
+              </button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Học vấn -->
+    <div class="tab-panel" id="tab-education">
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon bg-green-100"><span class="material-symbols-outlined text-green-700 text-base">school</span></div>
+          <h2 class="text-base font-bold text-slate-900">Học vấn</h2>
+        </div>
+        <div class="section-body">
+
+          {% for edu in educations %}
+          <div class="entry-card">
+            <div class="flex-1">
+              <p class="font-bold text-slate-900">{{ edu.degree }}</p>
+              <p class="text-sm text-blue-700 font-medium">{{ edu.school }}</p>
+              {% if edu.field %}<p class="text-xs text-slate-500">{{ edu.field }}</p>{% endif %}
+              <p class="text-xs text-slate-400 mt-0.5">
+                {{ edu.start_year }} — {% if edu.is_current %}Hiện tại{% else %}{{ edu.end_year|default:"?" }}{% endif %}
+              </p>
+            </div>
+            <form method="post" class="flex-shrink-0">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_edu_{{ edu.pk }}">
+              <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors p-1" onclick="return confirm('Xóa học vấn này?')">
+                <span class="material-symbols-outlined text-lg">delete</span>
+              </button>
+            </form>
+          </div>
+          {% empty %}
+          <div class="text-center py-8 text-slate-400">
+            <span class="material-symbols-outlined text-4xl block mb-2">school</span>
+            <p class="text-sm">Chưa có thông tin học vấn. Thêm bên dưới.</p>
+          </div>
+          {% endfor %}
+
+          <details class="mt-4 group">
+            <summary class="flex items-center gap-2 cursor-pointer text-blue-700 font-semibold py-2 select-none">
+              <span class="material-symbols-outlined text-base group-open:rotate-90 transition-transform">add_circle</span>
+              Thêm học vấn mới
+            </summary>
+            <form method="post" class="mt-4 bg-green-50 rounded-xl p-4 no-icon">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add_education">
+              <div class="form-grid-2 mb-3">
+                <div class="md:col-span-2">
+                  <label class="label-std">{{ edu_form.school.label }}</label>
+                  {{ edu_form.school }}
+                </div>
+                <div>
+                  <label class="label-std">{{ edu_form.degree.label }}</label>
+                  {{ edu_form.degree }}
+                </div>
+                <div>
+                  <label class="label-std">{{ edu_form.field.label }}</label>
+                  {{ edu_form.field }}
+                </div>
+                <div>
+                  <label class="label-std">{{ edu_form.start_year.label }}</label>
+                  {{ edu_form.start_year }}
+                </div>
+                <div>
+                  <label class="label-std">{{ edu_form.end_year.label }}</label>
+                  {{ edu_form.end_year }}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mb-3">
+                {{ edu_form.is_current }} <label class="label-std !mb-0">{{ edu_form.is_current.label }}</label>
+              </div>
+              <div class="mb-4">
+                <label class="label-std">{{ edu_form.description.label }}</label>
+                {{ edu_form.description }}
+              </div>
+              <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-green-700 text-white rounded-xl font-semibold hover:bg-green-600 transition-all">
+                <span class="material-symbols-outlined text-base">add</span> Thêm học vấn
+              </button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Kỹ năng & Chứng chỉ -->
+    <div class="tab-panel" id="tab-skills">
+      <!-- Kỹ năng (từ profile) -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon bg-blue-100"><span class="material-symbols-outlined text-primary text-base">psychology</span></div>
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Kỹ năng</h2>
+            <p class="text-xs text-slate-400">Được lấy từ hồ sơ của bạn · <a href="{% url 'profile' %}" class="text-blue-600 hover:underline">Chỉnh sửa</a></p>
+          </div>
+        </div>
+        <div class="section-body">
+          <div class="flex flex-wrap gap-2">
+            {% for skill in student.get_skills_list %}
+            <span class="inline-flex items-center gap-1 px-3 py-1.5 bg-blue-50 text-primary-dark rounded-full text-sm font-semibold border border-blue-100">
+              <span class="material-symbols-outlined text-xs">check_circle</span>{{ skill }}
+            </span>
+            {% empty %}
+            <p class="text-slate-400 text-sm">Chưa có kỹ năng. <a href="{% url 'profile' %}" class="text-blue-600 hover:underline">Thêm kỹ năng trong hồ sơ</a></p>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Chứng chỉ -->
+      <div class="section-card">
+        <div class="section-header">
+          <div class="section-icon bg-yellow-100"><span class="material-symbols-outlined text-yellow-700 text-base">workspace_premium</span></div>
+          <h2 class="text-base font-bold text-slate-900">Chứng chỉ & Giải thưởng</h2>
+        </div>
+        <div class="section-body">
+
+          {% for cert in certifications %}
+          <div class="entry-card">
+            <div class="flex-1">
+              <p class="font-bold text-slate-900">{{ cert.name }}</p>
+              {% if cert.issuer %}<p class="text-sm text-slate-500">{{ cert.issuer }}</p>{% endif %}
+              {% if cert.issue_date %}<p class="text-xs text-slate-400">{{ cert.issue_date|date:"d/m/Y" }}</p>{% endif %}
+            </div>
+            <form method="post" class="flex-shrink-0">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete_cert_{{ cert.pk }}">
+              <button type="submit" class="text-slate-400 hover:text-red-500 transition-colors p-1" onclick="return confirm('Xóa chứng chỉ này?')">
+                <span class="material-symbols-outlined text-lg">delete</span>
+              </button>
+            </form>
+          </div>
+          {% empty %}
+          <div class="text-center py-6 text-slate-400">
+            <span class="material-symbols-outlined text-4xl block mb-2">workspace_premium</span>
+            <p class="text-sm">Chưa có chứng chỉ. Thêm bên dưới.</p>
+          </div>
+          {% endfor %}
+
+          <details class="mt-4 group">
+            <summary class="flex items-center gap-2 cursor-pointer text-blue-700 font-semibold py-2 select-none">
+              <span class="material-symbols-outlined text-base group-open:rotate-90 transition-transform">add_circle</span>
+              Thêm chứng chỉ / giải thưởng
+            </summary>
+            <form method="post" class="mt-4 bg-yellow-50 rounded-xl p-4 no-icon">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add_certification">
+              <div class="form-grid-2 mb-3">
+                <div class="md:col-span-2">
+                  <label class="label-std">{{ cert_form.name.label }}</label>
+                  {{ cert_form.name }}
+                </div>
+                <div>
+                  <label class="label-std">{{ cert_form.issuer.label }}</label>
+                  {{ cert_form.issuer }}
+                </div>
+                <div>
+                  <label class="label-std">{{ cert_form.issue_date.label }}</label>
+                  {{ cert_form.issue_date }}
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="label-std">{{ cert_form.description.label }}</label>
+                {{ cert_form.description }}
+              </div>
+              <button type="submit" class="flex items-center gap-2 px-5 py-2.5 bg-yellow-600 text-white rounded-xl font-semibold hover:bg-yellow-500 transition-all">
+                <span class="material-symbols-outlined text-base">add</span> Thêm chứng chỉ
+              </button>
+            </form>
+          </details>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_script %}
+<script>
+function showTab(tabId, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(tabId).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

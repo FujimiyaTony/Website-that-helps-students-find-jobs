@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+{% block title %}Ứng tuyển - {{ job.title }}{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-6 lg:px-12 max-w-3xl mx-auto min-h-screen">
+  <div class="mb-6">
+    <a href="{% url 'job_detail' job.pk %}" class="flex items-center gap-2 text-blue-700 hover:text-blue-800 text-sm font-semibold">
+      <span class="material-symbols-outlined text-base">arrow_back</span> Quay lại
+    </a>
+  </div>
+
+  <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+    <!-- Header -->
+    <div class="bg-gradient-to-r from-blue-900 to-cyan-700 text-white p-8">
+      <h1 class="text-2xl font-bold mb-1">Ứng tuyển vị trí</h1>
+      <p class="text-xl text-blue-200">{{ job.title }}</p>
+      <p class="text-blue-300 mt-1">{{ job.employer.company_name }} · {{ job.location }}</p>
+    </div>
+
+    <div class="p-8">
+      <!-- Applicant Info -->
+      <div class="kgu-form-section mb-6" style="margin-bottom: 1.5rem;">
+        <div class="kgu-form-section-header">
+          <div class="kgu-form-section-icon bg-blue-100">
+            <span class="material-symbols-outlined text-blue-700 text-base">person</span>
+          </div>
+          <div>
+            <p class="kgu-form-section-title">Thông tin ứng viên</p>
+            <p class="kgu-form-section-subtitle">Thông tin được lấy từ hồ sơ của bạn</p>
+          </div>
+        </div>
+        <div class="kgu-form-section-body">
+          <div class="kgu-form-grid">
+            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+              <span class="material-symbols-outlined text-slate-400">badge</span>
+              <div>
+                <p class="text-xs text-slate-400">Họ tên</p>
+                <p class="font-semibold text-slate-800">{{ student.full_name }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+              <span class="material-symbols-outlined text-slate-400">mail</span>
+              <div>
+                <p class="text-xs text-slate-400">Email</p>
+                <p class="font-semibold text-slate-800 text-sm truncate">{{ student.user.email }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+              <span class="material-symbols-outlined text-slate-400">school</span>
+              <div>
+                <p class="text-xs text-slate-400">Chuyên ngành</p>
+                <p class="font-semibold text-slate-800">{{ student.major|default:"Chưa cập nhật" }}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+              <span class="material-symbols-outlined text-slate-400">grade</span>
+              <div>
+                <p class="text-xs text-slate-400">GPA</p>
+                <p class="font-semibold text-slate-800">{{ student.gpa|default:"Chưa cập nhật" }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form method="post" enctype="multipart/form-data" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Cover Letter -->
+        <div class="kgu-form-section">
+          <div class="kgu-form-section-header">
+            <div class="kgu-form-section-icon bg-blue-100">
+              <span class="material-symbols-outlined text-primary text-base">edit_note</span>
+            </div>
+            <div>
+              <p class="kgu-form-section-title">Thư giới thiệu</p>
+              <p class="kgu-form-section-subtitle">Giới thiệu bản thân và lý do bạn phù hợp</p>
+            </div>
+          </div>
+          <div class="kgu-form-section-body">
+            <div class="kgu-form-group">
+              <textarea name="cover_letter" rows="5" placeholder="Giới thiệu bản thân và lý do bạn phù hợp với vị trí này...">{{ cover_letter }}</textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- CV Selection -->
+        <div class="kgu-form-section">
+          <div class="kgu-form-section-header">
+            <div class="kgu-form-section-icon bg-green-100">
+              <span class="material-symbols-outlined text-green-700 text-base">description</span>
+            </div>
+            <div>
+              <p class="kgu-form-section-title">Hồ sơ / CV đính kèm</p>
+              <p class="kgu-form-section-subtitle">Chọn cách nộp CV của bạn</p>
+            </div>
+          </div>
+          <div class="kgu-form-section-body">
+            <div class="space-y-3" id="cv-options">
+
+              <!-- Option 1: CV trực tuyến -->
+              {% if has_online_cv %}
+              <label class="cv-option-card">
+                <div class="flex items-start gap-3">
+                  <input type="radio" name="cv_type" value="online" checked class="mt-1">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 font-semibold text-slate-900">
+                      <span class="material-symbols-outlined text-blue-700 text-base">verified</span>
+                      Dùng CV trực tuyến của tôi
+                      <span class="px-2 py-0.5 bg-blue-100 text-blue-700 rounded-full text-xs font-bold">Khuyến nghị</span>
+                    </div>
+                    <p class="text-sm text-slate-500 mt-0.5">CV được tạo và cập nhật trực tiếp trên WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU</p>
+                    <a href="{% url 'cv_preview' %}" target="_blank" class="text-blue-600 text-xs hover:underline mt-1 inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-sm">open_in_new</span>Xem preview CV
+                    </a>
+                  </div>
+                </div>
+              </label>
+              {% endif %}
+
+              <!-- Option 2: CV file từ profile -->
+              {% if student.cv_file %}
+              <label class="cv-option-card">
+                <div class="flex items-start gap-3">
+                  <input type="radio" name="cv_type" value="profile_cv" {% if not has_online_cv %}checked{% endif %} class="mt-1">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 font-semibold text-slate-900">
+                      <span class="material-symbols-outlined text-green-600 text-base">insert_drive_file</span>
+                      Dùng CV file đã lưu
+                    </div>
+                    <p class="text-sm text-slate-500 mt-0.5">File CV đã tải lên trong hồ sơ</p>
+                    <a href="{{ student.cv_file.url }}" target="_blank" class="text-blue-600 text-xs hover:underline mt-1 inline-flex items-center gap-1">
+                      <span class="material-symbols-outlined text-sm">download</span>Xem CV hiện tại
+                    </a>
+                  </div>
+                </div>
+              </label>
+              {% endif %}
+
+              <!-- Option 3: Upload mới -->
+              <label class="cv-option-card">
+                <div class="flex items-start gap-3">
+                  <input type="radio" name="cv_type" value="upload" id="cv_type_upload" {% if not has_online_cv and not student.cv_file %}checked{% endif %} class="mt-1">
+                  <div class="flex-1">
+                    <div class="flex items-center gap-2 font-semibold text-slate-900">
+                      <span class="material-symbols-outlined text-slate-500 text-base">upload_file</span>
+                      Tải lên CV mới
+                    </div>
+                    <p class="text-sm text-slate-500 mt-0.5">Chọn file PDF, DOC hoặc DOCX từ máy tính của bạn</p>
+                    <div id="cv-upload-field" class="mt-3 {% if has_online_cv or student.cv_file %}hidden{% endif %}">
+                      <input type="file" name="cv_file" accept=".pdf,.doc,.docx"/>
+                      <p class="text-xs text-slate-400 mt-1">Hỗ trợ: PDF, DOC, DOCX (tối đa 5MB)</p>
+                    </div>
+                  </div>
+                </div>
+              </label>
+            </div>
+
+            {% if not has_online_cv %}
+            <div class="mt-4 p-3 bg-amber-50 border border-amber-100 rounded-xl flex items-start gap-2">
+              <span class="material-symbols-outlined text-amber-500 text-base flex-shrink-0 mt-0.5">lightbulb</span>
+              <p class="text-sm text-amber-700">
+                Bạn chưa có CV trực tuyến. <a href="{% url 'cv_builder' %}" class="text-blue-600 hover:underline font-semibold">Tạo CV ngay</a> để ứng tuyển nhanh hơn và chuyên nghiệp hơn!
+              </p>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="flex gap-4">
+          <button type="submit" class="flex-1 flex items-center justify-center gap-2 py-3.5 bg-gradient-to-r from-blue-900 to-cyan-700 text-white rounded-xl font-semibold shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
+            <span class="material-symbols-outlined">send</span> Gửi đơn ứng tuyển
+          </button>
+          <a href="{% url 'job_detail' job.pk %}" class="px-6 py-3.5 border-2 border-slate-200 text-slate-600 rounded-xl font-semibold hover:bg-slate-50 hover:border-slate-300 transition-all text-center">Hủy</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+document.querySelectorAll('input[name="cv_type"]').forEach(radio => {
+  radio.addEventListener('change', () => {
+    const uploadField = document.getElementById('cv-upload-field');
+    const fileInput = uploadField?.querySelector('input[type="file"]');
+    if (uploadField) {
+      uploadField.classList.toggle('hidden', radio.value !== 'upload' || !radio.checked);
+    }
+    if (fileInput) {
+      fileInput.required = document.querySelector('#cv_type_upload')?.checked ?? false;
+    }
+  });
+});
+document.querySelector('#cv_type_upload')?.addEventListener('change', function() {
+  const uploadField = document.getElementById('cv-upload-field');
+  if (this.checked && uploadField) uploadField.classList.remove('hidden');
+});
+document.querySelector('#cv-upload-field input[type="file"]')?.toggleAttribute(
+  'required',
+  document.querySelector('#cv_type_upload')?.checked ?? false
+);
+</script>
+{% endblock %}

@@ -1,0 +1,339 @@
+{% load static %}
+<style>
+/* =====================================================================
+   HEADER v2 — màu lấy từ logo KGU: xanh navy #15559a, xanh ngọc #00a8b5,
+   cam #f37021. Logo to hơn, chuyên mục dạng viên thuốc, nút hành động cam.
+   ===================================================================== */
+.kh, .kh *, .kh *::before, .kh *::after { box-sizing: border-box; }
+.kh {
+  position: relative;
+  z-index: 40;
+  background: #ffffff;
+  border-bottom: 1px solid rgba(21, 85, 154, 0.12);
+  box-shadow: 0 6px 22px rgba(10, 37, 68, 0.06);
+}
+/* dải màu 3 sắc của logo ở mép trên */
+.kh::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 4px;
+  background: linear-gradient(90deg, #15559a 0%, #15559a 38%, #00a8b5 68%, #f37021 100%);
+}
+.kh-bar {
+  width: 100%;
+  max-width: 1760px;
+  margin: 0 auto;
+  min-height: 6rem;
+  padding: 0.9rem 1.5rem 0.7rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  container-type: inline-size;
+  container-name: khbar;
+}
+
+/* --- Thương hiệu --- */
+.kh-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.kh-logo {
+  display: block;
+  height: 4.25rem;
+  padding: 0.2rem;
+  background: #fff;
+  border: 1px solid rgba(21, 85, 154, 0.14);
+  border-radius: 1rem;
+  box-shadow: 0 6px 18px rgba(21, 85, 154, 0.12);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.kh-logo img { height: 100%; width: auto; display: block; border-radius: 0.75rem; object-fit: contain; }
+.kh-brand:hover .kh-logo { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(21, 85, 154, 0.2); }
+.kh-title {
+  display: flex;
+  flex-direction: column;
+  padding-left: 0.9rem;
+  border-left: 3px solid #00a8b5;
+  line-height: 1.15;
+  font-family: 'Manrope', 'Inter', sans-serif;
+}
+.kh-title-main { font-size: 0.95rem; font-weight: 800; letter-spacing: -0.01em; color: #0a2544; white-space: nowrap; }
+.kh-title-accent { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.01em; color: #f37021; white-space: nowrap; }
+.kh-school { margin-top: 0.2rem; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #008e9b; white-space: nowrap; }
+
+/* --- Chuyên mục --- */
+.kh-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  min-width: 0;
+  /* cuộn ngang khi quá chật; đệm trên/dưới để bóng nút "đang chọn" không bị cắt */
+  overflow-x: auto;
+  padding: 0.8rem 0.4rem;
+  margin: -0.8rem 0;
+  scrollbar-width: none;
+}
+.kh-nav::-webkit-scrollbar { display: none; }
+.kh-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #2c4466;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.kh-link .material-symbols-outlined { font-size: 1.3rem; color: #00a8b5; transition: color 0.2s ease; }
+.kh-link:hover { background: #e8f2fb; color: #15559a; }
+.kh-link:focus-visible, .kh-cta:focus-visible, .kh-user:focus-visible { outline: 3px solid rgba(0, 168, 181, 0.55); outline-offset: 2px; }
+.kh-link.is-active {
+  background: linear-gradient(135deg, #15559a, #0d3d70);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(21, 85, 154, 0.28);
+}
+.kh-link.is-active .material-symbols-outlined { color: #fff; }
+.kh-badge {
+  min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; background: #f37021; color: #fff; font-size: 0.68rem; font-weight: 800;
+}
+
+/* --- Hành động bên phải --- */
+.kh-actions { display: flex; align-items: center; gap: 0.75rem; flex-shrink: 0; }
+.kh-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff8a3d, #f37021 55%, #d95a10);
+  color: #fff !important;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(243, 112, 33, 0.32);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.kh-cta .material-symbols-outlined { font-size: 1.25rem; }
+.kh-cta:hover { transform: translateY(-1px); box-shadow: 0 12px 26px rgba(243, 112, 33, 0.4); }
+.kh-cta--navy {
+  background: linear-gradient(135deg, #15559a, #0d3d70);
+  box-shadow: 0 8px 20px rgba(21, 85, 154, 0.3);
+}
+.kh-cta--navy:hover { box-shadow: 0 12px 26px rgba(21, 85, 154, 0.4); }
+
+.kh-account { position: relative; }
+.kh-user {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.3rem 0.75rem 0.3rem 0.3rem;
+  background: #fff;
+  border: 1px solid rgba(21, 85, 154, 0.18);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.kh-user:hover { background: #f0f7fd; border-color: rgba(0, 168, 181, 0.6); }
+.kh-avatar {
+  width: 2.75rem; height: 2.75rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #15559a, #00a8b5);
+  color: #fff; font-weight: 800; font-size: 1rem;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #00a8b5;
+}
+.kh-avatar img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+.kh-user-name { display: none; max-width: 9.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.85rem; font-weight: 700; color: #0a2544; }
+.kh-chevron { color: #5b7494; font-size: 1.25rem; }
+
+/* --- Hiện tên tài khoản khi thanh header đủ rộng (đo theo chiều rộng thật của thanh) --- */
+@container khbar (min-width: 1620px) { .kh-user-name { display: inline; } }
+
+/* --- Vừa (dưới 1500px): thu gọn để mọi thứ nằm gọn một hàng --- */
+@media (max-width: 1499px) {
+  .kh-bar { column-gap: 0.9rem; padding-left: 1.1rem; padding-right: 1.1rem; }
+  .kh-logo { height: 3.75rem; }
+  .kh-title { padding-left: 0.75rem; }
+  .kh-title-main { font-size: 0.82rem; }
+  .kh-title-accent { font-size: 1.05rem; }
+  .kh-school { font-size: 0.64rem; }
+  .kh-link { padding: 0.6rem 0.8rem; font-size: 0.88rem; gap: 0.4rem; }
+  .kh-link .material-symbols-outlined { font-size: 1.2rem; }
+  .kh-cta { padding: 0.65rem 1rem; font-size: 0.88rem; }
+  .kh-user { padding-right: 0.55rem; }
+}
+
+/* --- Hẹp (dưới 1400px): chuyên mục tụt xuống hàng riêng, vuốt ngang được --- */
+@media (max-width: 1399px) {
+  .kh-bar { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0.4rem; padding: 0.8rem 1rem 0.6rem; min-height: 0; }
+  .kh-actions { grid-column: 2; grid-row: 1; }
+  .kh-nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; padding-top: 0.3rem; padding-bottom: 0.5rem; margin: 0; }
+}
+@media (max-width: 1023px) {
+  .kh-logo { height: 3.5rem; }
+  .kh-school { display: none; }
+}
+@media (max-width: 560px) {
+  .kh-title { display: none; }
+  .kh-cta span:last-child { display: none; }
+  .kh-cta { padding: 0.7rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kh-logo, .kh-link, .kh-cta { transition: none; }
+}
+</style>
+{% with page=request.resolver_match.url_name %}
+<header id="kgu-header" class="kh">
+  <div class="kh-bar">
+
+    <!-- Thương hiệu -->
+    <a href="{% url 'home' %}" class="kh-brand" aria-label="Trang chủ - Website tìm kiếm việc làm sinh viên KGU">
+      <span class="kh-logo"><img src="{% static 'images/logo.jpg' %}" alt="Logo Trường Đại học Kiên Giang"/></span>
+      <span class="kh-title">
+        <span class="kh-title-main">WEBSITE TÌM KIẾM VIỆC LÀM</span>
+        <span class="kh-title-accent">SINH VIÊN KGU</span>
+        <span class="kh-school">Trường Đại học Kiên Giang</span>
+      </span>
+    </a>
+
+    <!-- Chuyên mục -->
+    <nav class="kh-nav" aria-label="Chuyên mục chính">
+      <a href="{% url 'home' %}" class="kh-link {% if page == 'home' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">home</span><span>Trang chủ</span>
+      </a>
+
+      {% if user.is_authenticated and user.role == 'student' %}
+      <a href="{% url 'my_applications' %}" class="kh-link {% if page == 'my_applications' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">assignment</span><span>Đơn ứng tuyển</span>
+      </a>
+      <a href="{% url 'saved_jobs' %}" class="kh-link {% if page == 'saved_jobs' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">bookmark</span><span>Việc đã lưu</span>
+      </a>
+      <a href="{% url 'notifications' %}" class="kh-link {% if page == 'notifications' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">notifications</span><span>Thông báo</span>
+        {% if unread_notification_count %}<span class="kh-badge">{{ unread_notification_count }}</span>{% endif %}
+      </a>
+      <a href="{% url 'cv_builder' %}" class="kh-link {% if page == 'cv_builder' or page == 'cv_preview' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">description</span><span>CV của tôi</span>
+      </a>
+      {% endif %}
+
+      {% if user.is_authenticated and user.role == 'employer' %}
+      <a href="{% url 'manage_jobs' %}" class="kh-link {% if page == 'manage_jobs' or page == 'edit_job' or page == 'job_applications' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">list_alt</span><span>Quản lý tin đăng</span>
+      </a>
+      <a href="{% url 'search_candidates' %}" class="kh-link {% if page == 'search_candidates' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">person_search</span><span>Tìm ứng viên</span>
+      </a>
+      {% endif %}
+
+      {% if user.is_authenticated and user.role != 'admin' %}
+      <a href="{% url 'inbox' %}" class="kh-link {% if page == 'inbox' or page == 'conversation_detail' %}is-active{% endif %}">
+        <span class="material-symbols-outlined">forum</span><span>Tin nhắn</span>
+        {% if unread_message_count %}<span class="kh-badge">{{ unread_message_count }}</span>{% endif %}
+      </a>
+      {% endif %}
+    </nav>
+
+    <!-- Hành động bên phải -->
+    <div class="kh-actions">
+      {% if user.is_authenticated %}
+
+        {% if user.role == 'admin' %}
+        <a href="{% url 'admin_dashboard' %}" class="kh-cta kh-cta--navy">
+          <span class="material-symbols-outlined">admin_panel_settings</span><span>Admin</span>
+        </a>
+        {% endif %}
+        {% if user.role == 'student' %}
+        <a href="{% url 'cv_builder' %}" class="kh-cta">
+          <span class="material-symbols-outlined">edit_document</span><span>Tạo CV</span>
+        </a>
+        {% endif %}
+        {% if user.role == 'employer' %}
+        <a href="{% url 'post_job' %}" class="kh-cta">
+          <span class="material-symbols-outlined">add_circle</span><span>Đăng tin</span>
+        </a>
+        {% endif %}
+
+        <!-- Tài khoản -->
+        <div class="kh-account group">
+          <button type="button" class="kh-user" aria-haspopup="true" title="{{ user.display_name }}">
+            <span class="kh-avatar">
+              {% if user.role == 'employer' and user.employer_profile.logo %}<img src="{{ user.employer_profile.logo.url }}" alt=""/>{% elif user.role == 'student' and user.student_profile.avatar %}<img src="{{ user.student_profile.avatar.url }}" alt=""/>{% else %}{{ user.email|first|upper }}{% endif %}
+            </span>
+            <span class="kh-user-name">{{ user.display_name }}</span>
+            <span class="material-symbols-outlined kh-chevron">expand_more</span>
+          </button>
+
+          <div class="absolute right-0 top-full pt-2 w-60 opacity-0 invisible group-hover:opacity-100 group-hover:visible group-focus-within:opacity-100 group-focus-within:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0 z-50">
+            <div class="bg-white rounded-2xl shadow-2xl border border-blue-100 p-2">
+              <div class="px-3 py-2 mb-1">
+                <p class="text-[11px] text-slate-400 font-medium">Tài khoản</p>
+                <p class="text-sm font-bold text-slate-800 truncate">{{ user.display_name }}</p>
+                <p class="text-xs text-slate-500 truncate">{{ user.email }}</p>
+                <span class="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold {% if user.role == 'admin' %}bg-blue-100 text-blue-800{% elif user.role == 'employer' %}bg-orange-100 text-orange-800{% else %}bg-cyan-100 text-cyan-800{% endif %}">{{ user.get_role_display }}</span>
+              </div>
+              <hr class="my-1 border-slate-100"/>
+              <a href="{% url 'profile' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition-all">
+                <span class="material-symbols-outlined text-base text-slate-500">person</span> Hồ sơ của tôi
+              </a>
+              {% if user.role != 'admin' %}
+              <a href="{% url 'inbox' %}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition-all">
+                <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-slate-500">forum</span> Hộp thư</span>
+                {% if unread_message_count %}<span class="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{{ unread_message_count }}</span>{% endif %}
+              </a>
+              {% endif %}
+              {% if user.role == 'student' %}
+              <a href="{% url 'my_applications' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition-all">
+                <span class="material-symbols-outlined text-base text-slate-500">assignment</span> Đơn ứng tuyển
+              </a>
+              <a href="{% url 'notifications' %}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition-all">
+                <span class="flex items-center gap-2.5"><span class="material-symbols-outlined text-base text-slate-500">notifications</span> Thông báo</span>
+                {% if unread_notification_count %}<span class="min-w-5 h-5 px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">{{ unread_notification_count }}</span>{% endif %}
+              </a>
+              <a href="{% url 'job_alerts' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition-all">
+                <span class="material-symbols-outlined text-base text-slate-500">notifications_active</span> Cảnh báo việc làm
+              </a>
+              <a href="{% url 'saved_jobs' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-primary transition-all">
+                <span class="material-symbols-outlined text-base text-slate-500">bookmark</span> Việc đã lưu
+              </a>
+              <a href="{% url 'cv_builder' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-primary hover:bg-blue-50 transition-all">
+                <span class="material-symbols-outlined text-base text-primary">description</span> CV của tôi
+              </a>
+              {% endif %}
+              <hr class="my-1 border-slate-100"/>
+              <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium text-red-600 hover:bg-red-50 transition-all">
+                  <span class="material-symbols-outlined text-base">logout</span> Đăng xuất
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+      {% else %}
+        <a href="{% url 'login' %}" class="kh-cta" title="Đăng nhập website tìm kiếm việc làm sinh viên KGU">
+          <span class="material-symbols-outlined">login</span><span>Đăng nhập</span>
+        </a>
+      {% endif %}
+    </div>
+
+  </div>
+</header>
+{% endwith %}
+{% include 'partials/breadcrumb.html' %}

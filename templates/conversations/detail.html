@@ -1,0 +1,297 @@
+{% extends 'base.html' %}
+{% block title %}Trò chuyện với {{ other_name }} - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+  .message-shell {
+    background:
+      radial-gradient(circle at top left, rgba(21, 85, 154, 0.1), transparent 32rem),
+      #f8fafc;
+  }
+  .message-layout {
+    height: calc(100vh - 10rem);
+    min-height: 34rem;
+  }
+  .conversation-list,
+  .chat-thread {
+    scrollbar-width: thin;
+    scrollbar-color: #b9ddf7 transparent;
+  }
+  .conversation-list::-webkit-scrollbar,
+  .chat-thread::-webkit-scrollbar { width: 6px; }
+  .conversation-list::-webkit-scrollbar-thumb,
+  .chat-thread::-webkit-scrollbar-thumb {
+    background: #b9ddf7;
+    border-radius: 999px;
+  }
+  @media (max-width: 767px) {
+    .message-layout { height: auto; min-height: calc(100vh - 6rem); }
+    .conversation-sidebar { display: none; }
+    .chat-panel { min-height: calc(100vh - 10rem); }
+  }
+{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<main class="message-shell min-h-screen pt-20 px-3 sm:px-6 pb-4">
+  <div class="message-layout max-w-6xl mx-auto grid md:grid-cols-[19rem_minmax(0,1fr)] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl shadow-blue-900/5">
+    <aside class="conversation-sidebar border-r border-slate-200 bg-slate-50/70 min-h-0">
+      <div class="p-5 border-b border-slate-200">
+        <a href="{% url 'inbox' %}" class="inline-flex items-center gap-2 text-lg font-extrabold text-slate-900">
+          <span class="material-symbols-outlined text-primary">forum</span>Tin nhắn
+        </a>
+      </div>
+      <div class="conversation-list overflow-y-auto h-[calc(100%-4.4rem)] p-2">
+        {% for item in conversations %}
+        <a href="{% url 'conversation_detail' item.pk %}" class="flex items-center gap-3 rounded-xl p-3 mb-1 transition {% if item.pk == conversation.pk %}bg-blue-100 text-blue-900{% else %}hover:bg-white text-slate-700{% endif %}">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center font-bold flex-shrink-0 overflow-hidden">
+            {% if item.display_image %}<img src="{{ item.display_image }}" alt="" class="w-full h-full object-cover bg-white"/>{% else %}{{ item.display_initial }}{% endif %}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold truncate">{{ item.display_name }}</p>
+            <p class="text-xs opacity-70 truncate">
+              {% if item.last_message %}{{ item.last_message.body }}{% else %}Chưa có tin nhắn{% endif %}
+            </p>
+          </div>
+          {% if item.unread_count %}
+          <span class="min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[11px] font-bold flex items-center justify-center">{{ item.unread_count }}</span>
+          {% endif %}
+        </a>
+        {% endfor %}
+      </div>
+    </aside>
+
+    <section class="chat-panel min-w-0 min-h-0 flex flex-col">
+      <header class="h-[4.4rem] px-4 sm:px-6 border-b border-slate-200 flex items-center gap-3 flex-shrink-0">
+        <a href="{% url 'inbox' %}" class="md:hidden w-9 h-9 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-600">
+          <span class="material-symbols-outlined">arrow_back</span>
+        </a>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent text-white flex items-center justify-center font-bold overflow-hidden">
+          {% if other_image %}<img src="{{ other_image }}" alt="" class="w-full h-full object-cover bg-white"/>{% else %}{{ other_name|first|upper }}{% endif %}
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-extrabold text-slate-900 truncate">{{ other_name }}</h1>
+          <p class="text-xs text-slate-500 truncate">{{ other_subtitle }}</p>
+        </div>
+      </header>
+
+      <div
+        class="chat-thread flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-3 bg-slate-50/50"
+        id="chat-thread"
+        data-updates-url="{% url 'conversation_updates' conversation.pk %}"
+        data-last-message-id="{{ last_message_id }}"
+      >
+        {% for chat_message in chat_messages %}
+        <div
+          class="flex {% if chat_message.sender_id == user.id %}justify-end{% else %}justify-start{% endif %}"
+          data-message-id="{{ chat_message.pk }}"
+          {% if chat_message.sender_id == user.id %}data-own-message="true"{% endif %}
+        >
+          <div class="max-w-[82%] sm:max-w-[70%]">
+            <div class="px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words {% if chat_message.sender_id == user.id %}bg-primary text-white rounded-2xl rounded-br-md{% else %}bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-md shadow-sm{% endif %}">{{ chat_message.body }}</div>
+            <p class="mt-1 px-1 text-[11px] text-slate-400 {% if chat_message.sender_id == user.id %}text-right{% endif %}">
+              <span>{{ chat_message.created_at|date:"H:i d/m/Y" }}</span>
+              {% if chat_message.sender_id == user.id %}
+              <span data-read-status>{% if chat_message.read_at %} · Đã xem{% endif %}</span>
+              {% endif %}
+            </p>
+          </div>
+        </div>
+        {% empty %}
+        <div class="h-full flex flex-col items-center justify-center text-center px-5" id="chat-empty-state">
+          <span class="material-symbols-outlined text-5xl text-blue-200 mb-3">waving_hand</span>
+          <p class="font-bold text-slate-700">Hãy gửi lời chào đầu tiên</p>
+          <p class="text-sm text-slate-500 mt-1">Trao đổi rõ ràng, lịch sự và không chia sẻ thông tin nhạy cảm.</p>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div id="chat-error" class="hidden px-4 pt-2 text-sm font-medium text-red-600 bg-white" role="alert"></div>
+      <form method="post" action="{% url 'conversation_detail' conversation.pk %}" id="chat-form" class="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-end gap-2">
+        {% csrf_token %}
+        <label for="message-body" class="sr-only">Nội dung tin nhắn</label>
+        <textarea id="message-body" name="body" rows="1" maxlength="2000" required placeholder="Nhập tin nhắn..." class="flex-1 min-h-[2.75rem] max-h-32 resize-none rounded-xl border border-slate-300 bg-slate-50 px-4 py-2.5 text-sm outline-none focus:border-primary focus:ring-4 focus:ring-blue-100"></textarea>
+        <button type="submit" id="chat-send" class="w-11 h-11 rounded-xl bg-primary text-white flex items-center justify-center hover:bg-primary-dark disabled:cursor-not-allowed disabled:opacity-60 transition flex-shrink-0" aria-label="Gửi tin nhắn">
+          <span class="material-symbols-outlined">send</span>
+        </button>
+      </form>
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_script %}
+<script>
+  const chatThread = document.getElementById('chat-thread');
+  const chatForm = document.getElementById('chat-form');
+  const messageBody = document.getElementById('message-body');
+  const chatSend = document.getElementById('chat-send');
+  const chatError = document.getElementById('chat-error');
+  let lastMessageId = Number(chatThread?.dataset.lastMessageId || 0);
+  let pollTimer = null;
+  let isPolling = false;
+
+  if (chatThread) {
+    chatThread.scrollTop = chatThread.scrollHeight;
+  }
+
+  function isNearChatBottom() {
+    if (!chatThread) return false;
+    return chatThread.scrollHeight - chatThread.scrollTop - chatThread.clientHeight < 120;
+  }
+
+  function showChatError(message = '') {
+    if (!chatError) return;
+    chatError.textContent = message;
+    chatError.classList.toggle('hidden', !message);
+  }
+
+  function appendMessage(message, forceScroll = false) {
+    if (!chatThread || chatThread.querySelector(`[data-message-id="${message.id}"]`)) {
+      return;
+    }
+
+    const shouldScroll = forceScroll || isNearChatBottom();
+    document.getElementById('chat-empty-state')?.remove();
+
+    const row = document.createElement('div');
+    row.className = `flex ${message.is_mine ? 'justify-end' : 'justify-start'}`;
+    row.dataset.messageId = String(message.id);
+    if (message.is_mine) row.dataset.ownMessage = 'true';
+
+    const content = document.createElement('div');
+    content.className = 'max-w-[82%] sm:max-w-[70%]';
+
+    const bubble = document.createElement('div');
+    bubble.className = message.is_mine
+      ? 'px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words bg-primary text-white rounded-2xl rounded-br-md'
+      : 'px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap break-words bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-bl-md shadow-sm';
+    bubble.textContent = message.body;
+
+    const meta = document.createElement('p');
+    meta.className = `mt-1 px-1 text-[11px] text-slate-400 ${message.is_mine ? 'text-right' : ''}`;
+
+    const time = document.createElement('span');
+    time.textContent = message.created_at;
+    meta.appendChild(time);
+
+    if (message.is_mine) {
+      const readStatus = document.createElement('span');
+      readStatus.dataset.readStatus = '';
+      readStatus.textContent = message.is_read ? ' · Đã xem' : '';
+      meta.appendChild(readStatus);
+    }
+
+    content.appendChild(bubble);
+    content.appendChild(meta);
+    row.appendChild(content);
+    chatThread.appendChild(row);
+    lastMessageId = Math.max(lastMessageId, Number(message.id));
+
+    if (shouldScroll) {
+      chatThread.scrollTop = chatThread.scrollHeight;
+    }
+  }
+
+  function updateReadStatuses(readUpTo) {
+    if (!readUpTo || !chatThread) return;
+    chatThread.querySelectorAll('[data-own-message="true"]').forEach((row) => {
+      if (Number(row.dataset.messageId) <= readUpTo) {
+        const status = row.querySelector('[data-read-status]');
+        if (status) status.textContent = ' · Đã xem';
+      }
+    });
+  }
+
+  function scheduleMessagePoll(delay = 1500) {
+    window.clearTimeout(pollTimer);
+    pollTimer = window.setTimeout(fetchMessageUpdates, delay);
+  }
+
+  async function fetchMessageUpdates() {
+    if (!chatThread || isPolling) return;
+    isPolling = true;
+    try {
+      const url = new URL(chatThread.dataset.updatesUrl, window.location.origin);
+      url.searchParams.set('after', String(lastMessageId));
+      url.searchParams.set('mark_read', document.hidden ? '0' : '1');
+      const response = await fetch(url, {
+        headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        cache: 'no-store',
+        credentials: 'same-origin',
+      });
+      if (
+        response.redirected
+        || response.status === 401
+        || response.status === 403
+      ) {
+        window.location.reload();
+        return;
+      }
+      if (!response.ok) throw new Error('Không thể cập nhật tin nhắn.');
+
+      const data = await response.json();
+      data.messages.forEach((message) => appendMessage(message));
+      lastMessageId = Math.max(lastMessageId, Number(data.latest_id || 0));
+      updateReadStatuses(Number(data.read_up_to || 0));
+    } catch (error) {
+      console.warn(error);
+    } finally {
+      isPolling = false;
+      scheduleMessagePoll(document.hidden ? 5000 : 1500);
+    }
+  }
+
+  if (messageBody) {
+    messageBody.addEventListener('input', function () {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 128) + 'px';
+    });
+    messageBody.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        if (this.value.trim()) this.form.requestSubmit();
+      }
+    });
+  }
+
+  if (chatForm) {
+    chatForm.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (!messageBody.value.trim() || chatSend.disabled) return;
+
+      showChatError();
+      chatSend.disabled = true;
+      try {
+        const response = await fetch(chatForm.action, {
+          method: 'POST',
+          body: new FormData(chatForm),
+          headers: {
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest',
+          },
+          credentials: 'same-origin',
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'Không thể gửi tin nhắn.');
+
+        appendMessage(data.message, true);
+        messageBody.value = '';
+        messageBody.style.height = 'auto';
+        messageBody.focus();
+        scheduleMessagePoll(0);
+      } catch (error) {
+        showChatError(error.message || 'Không thể gửi tin nhắn.');
+      } finally {
+        chatSend.disabled = false;
+      }
+    });
+  }
+
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) scheduleMessagePoll(0);
+  });
+
+  scheduleMessagePoll(800);
+</script>
+{% endblock %}

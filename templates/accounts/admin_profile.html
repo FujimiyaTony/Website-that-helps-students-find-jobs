@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Hồ sơ Admin - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-6 lg:px-12 min-h-screen bg-slate-50">
+  <div class="max-w-4xl mx-auto">
+
+    <div class="flex items-center gap-4 mb-8 pt-4">
+      <div class="w-12 h-12 rounded-xl bg-blue-100 flex items-center justify-center">
+        <span class="material-symbols-outlined text-blue-700 text-2xl">admin_panel_settings</span>
+      </div>
+      <div>
+        <h1 class="text-3xl font-bold text-blue-900">Hồ sơ Admin</h1>
+        <p class="text-slate-500 mt-0.5">Thông tin tài khoản quản trị và đổi mật khẩu</p>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Thông tin tài khoản -->
+      <div class="bg-white rounded-xl p-6 shadow-sm border">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Thông tin tài khoản</h2>
+        <dl class="space-y-4 text-sm">
+          <div>
+            <dt class="text-slate-500">Email đăng nhập</dt>
+            <dd class="font-semibold text-slate-900 break-all">{{ user.email }}</dd>
+          </div>
+          <div>
+            <dt class="text-slate-500">Vai trò</dt>
+            <dd><span class="bg-blue-50 text-blue-700 text-xs font-semibold px-2.5 py-1 rounded-full">{{ user.get_role_display }}</span></dd>
+          </div>
+          <div>
+            <dt class="text-slate-500">Ngày tạo tài khoản</dt>
+            <dd class="font-semibold text-slate-900">{{ user.created_at|date:"d/m/Y H:i" }}</dd>
+          </div>
+        </dl>
+        <a href="{% url 'admin_dashboard' %}" class="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-blue-700 hover:underline">
+          <span class="material-symbols-outlined text-base">dashboard</span> Về trang quản trị
+        </a>
+      </div>
+
+      <!-- Đổi mật khẩu -->
+      <div class="bg-white rounded-xl p-6 shadow-sm border">
+        <h2 class="text-lg font-bold text-slate-900 mb-4">Đổi mật khẩu</h2>
+        <form method="post" class="space-y-4">
+          {% csrf_token %}
+          {% for field in form %}
+          <div>
+            <label for="{{ field.id_for_label }}" class="block text-sm font-semibold text-slate-700 mb-1">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<p class="text-xs text-red-600 mt-1">{{ error }}</p>{% endfor %}
+          </div>
+          {% endfor %}
+          {% for error in form.non_field_errors %}<p class="text-xs text-red-600">{{ error }}</p>{% endfor %}
+          <button type="submit" class="w-full bg-blue-700 text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition">Cập nhật mật khẩu</button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

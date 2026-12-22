@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block title %}Ứng viên - {{ job.title }}{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+<div class="pt-20 pb-16 px-6 lg:px-12 max-w-6xl mx-auto min-h-screen">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <a href="{% url 'manage_jobs' %}" class="flex items-center gap-1 text-blue-700 text-sm hover:underline mb-2">
+        <span class="material-symbols-outlined text-base">arrow_back</span> Quay lại
+      </a>
+      <h1 class="text-3xl font-bold text-blue-900">Ứng viên: {{ job.title }}</h1>
+      <p class="text-slate-600 mt-1">{{ applications|length }} ứng viên · Đã chấp nhận <strong class="text-blue-900">{{ job.get_applications_taken }}/{{ job.slots }}</strong> vị trí{% if job.is_full %} <span class="ml-1 inline-block px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-xs font-semibold">Đã tuyển đủ</span>{% else %} · còn <strong class="text-green-700">{{ job.get_slots_remaining }}</strong>{% endif %}</p>
+    </div>
+  </div>
+
+  {% if applications %}
+  <div class="space-y-4">
+    {% for app in applications %}
+    <div class="bg-white rounded-xl p-6 shadow-sm border">
+      <div class="flex items-start justify-between gap-4">
+        <div class="flex items-start gap-4 flex-1">
+          <div class="w-12 h-12 rounded-full bg-blue-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
+            {% if app.student.avatar %}<img src="{{ app.student.avatar.url }}" alt="" class="w-full h-full object-cover"/>{% else %}<span class="material-symbols-outlined text-blue-700">person</span>{% endif %}
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-slate-900">{{ app.student.full_name }}</h3>
+            <p class="text-slate-600 text-sm">{{ app.student.user.email }}</p>
+            <div class="flex flex-wrap gap-3 text-sm text-slate-500 mt-1">
+              {% if app.student.major %}<span>{{ app.student.major }}</span>{% endif %}
+              {% if app.student.gpa %}<span>GPA: {{ app.student.gpa }}</span>{% endif %}
+              <span>Nộp: {{ app.applied_at|date:"d/m/Y" }}</span>
+            </div>
+            {% if app.student.get_skills_list %}
+            <div class="flex flex-wrap gap-1 mt-2">
+              {% for skill in app.student.get_skills_list|slice:":5" %}
+              <span class="bg-blue-50 text-blue-700 text-xs px-2 py-0.5 rounded-full">{{ skill }}</span>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% if app.cover_letter %}
+            <p class="text-sm text-slate-600 mt-2 italic">"{{ app.cover_letter|truncatechars:150 }}"</p>
+            {% endif %}
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-3 flex-shrink-0">
+          <span class="px-3 py-1 rounded-full text-sm font-semibold
+            {% if app.status == 'accepted' %}bg-green-100 text-green-700
+            {% elif app.status == 'rejected' %}bg-red-100 text-red-700
+            {% elif app.status == 'interview' %}bg-blue-100 text-blue-700
+            {% elif app.status == 'reviewing' %}bg-yellow-100 text-yellow-700
+            {% else %}bg-slate-100 text-slate-700{% endif %}">
+            {{ app.get_status_display }}
+          </span>
+          {% if app.cv_source == 'online' %}
+          <a href="{% url 'application_online_cv' app.pk %}" target="_blank" class="text-sm text-blue-700 hover:underline flex items-center gap-1">
+            <span class="material-symbols-outlined text-base">description</span> Xem CV trực tuyến
+          </a>
+          {% elif app.cv_file %}
+          <a href="{{ app.cv_file.url }}" target="_blank" class="text-sm text-blue-700 hover:underline flex items-center gap-1">
+            <span class="material-symbols-outlined text-base">description</span> Xem CV
+          </a>
+          {% endif %}
+          <form method="post" action="{% url 'start_conversation_student' app.student.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="text-sm text-primary hover:underline flex items-center gap-1">
+              <span class="material-symbols-outlined text-base">forum</span> Nhắn tin
+            </button>
+          </form>
+          <form method="post" action="{% url 'update_application_status' app.pk %}" class="flex flex-wrap justify-end gap-2">
+            {% csrf_token %}
+            <select name="status" class="text-sm border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-700">
+              <option value="pending" {% if app.status == 'pending' %}selected{% endif %}>Chờ xem xét</option>
+              <option value="reviewing" {% if app.status == 'reviewing' %}selected{% endif %}>Đang xem xét</option>
+              <option value="interview" {% if app.status == 'interview' %}selected{% endif %}>Mời phỏng vấn</option>
+              <option value="accepted" {% if app.status == 'accepted' %}selected{% endif %}>Chấp nhận</option>
+              <option value="rejected" {% if app.status == 'rejected' %}selected{% endif %}>Từ chối</option>
+            </select>
+            <input name="note" value="{{ app.note }}" class="text-sm border border-slate-300 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-blue-700" placeholder="Ghi chú"/>
+            <button type="submit" class="bg-blue-700 text-white px-3 py-1 rounded text-sm hover:bg-blue-800 transition">Cập nhật</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="text-center py-24 bg-white rounded-2xl shadow-sm border border-slate-100">
+    <div class="w-20 h-20 rounded-full bg-slate-100 flex items-center justify-center mx-auto mb-5">
+      <span class="material-symbols-outlined text-4xl text-slate-300">people</span>
+    </div>
+    <h3 class="text-xl font-bold text-slate-700 mb-2">Chưa có ứng viên</h3>
+    <p class="text-slate-500">Chưa có ai ứng tuyển vào vị trí này.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

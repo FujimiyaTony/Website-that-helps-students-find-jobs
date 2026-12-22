@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% block title %}{{ job.title }} - WEBSITE TÌM KIẾM VIỆC LÀM SINH VIÊN KGU{% endblock %}
+
+{% block extra_style %}
+/* ===== Trang chi tiết việc làm — màu lấy từ logo KGU (navy / xanh ngọc / cam) ===== */
+.jd { --navy:#15559a; --navy-d:#0a2544; --teal:#00a8b5; --teal-d:#008e9b; --orange:#f37021; --orange-d:#d95a10; --tint:#f0f7fd; --line:#dbe8f4; --ink:#1b2f4b; --muted:#5b7494; }
+.jd, .jd * { box-sizing: border-box; }
+.jd { max-width: 80rem; margin: 0 auto; padding: 1.75rem 1.5rem 4rem; display: grid; gap: 1.75rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 1024px) { .jd { grid-template-columns: minmax(0, 1fr) 22.5rem; padding-left: 2.5rem; padding-right: 2.5rem; } }
+.jd-main, .jd-side { display: flex; flex-direction: column; gap: 1.5rem; min-width: 0; }
+.jd .material-symbols-outlined { font-size: 1.25rem; line-height: 1; }
+
+/* --- Hero --- */
+.jd-hero { background: #fff; border: 1px solid var(--line); border-radius: 1.5rem; overflow: hidden; box-shadow: 0 14px 38px rgba(10, 37, 68, .09); }
+.jd-hero-top { position: relative; display: flex; align-items: center; gap: 1.25rem; padding: 1.75rem 2rem; color: #fff; background: linear-gradient(120deg, #0a2544 0%, #15559a 55%, #0b8fa0 100%); }
+.jd-hero-top::after { content: ''; position: absolute; right: -3rem; top: -3rem; width: 14rem; height: 14rem; border-radius: 50%; background: radial-gradient(circle, rgba(0,168,181,.45), transparent 68%); pointer-events: none; }
+.jd-logo { flex: none; width: 5rem; height: 5rem; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 1.1rem; padding: .35rem; overflow: hidden; box-shadow: 0 8px 22px rgba(0,0,0,.25); }
+.jd-logo img { width: 100%; height: 100%; object-fit: contain; }
+.jd-logo .material-symbols-outlined { font-size: 2.2rem; color: var(--navy); }
+.jd-hero-text { min-width: 0; position: relative; z-index: 1; }
+.jd-type { display: inline-flex; align-items: center; gap: .35rem; padding: .3rem .85rem; border-radius: 999px; background: var(--orange); color: #fff; font-size: .8rem; font-weight: 700; box-shadow: 0 6px 14px rgba(243,112,33,.4); }
+.jd-hero h1 { margin: .6rem 0 .3rem; font-family: 'Manrope','Inter',sans-serif; font-size: clamp(1.6rem, 3.2vw, 2.25rem); line-height: 1.15; font-weight: 800; color: #fff; letter-spacing: -.02em; }
+.jd-company { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: 1.05rem; font-weight: 600; color: #d6ecf7; }
+.jd-company .material-symbols-outlined { color: #6fe3ec; font-size: 1.15rem; }
+
+/* --- Ô thông tin quan trọng --- */
+.jd-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 720px) { .jd-facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.jd-fact { padding: 1.1rem 1.25rem; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.jd-fact:last-child { border-right: 0; }
+.jd-fact-label { display: flex; align-items: center; gap: .4rem; margin: 0 0 .35rem; font-size: .78rem; font-weight: 700; color: var(--muted); }
+.jd-fact-label .material-symbols-outlined { font-size: 1.1rem; color: var(--teal); }
+.jd-fact-value { margin: 0; font-size: 1.1rem; font-weight: 800; color: var(--navy-d); line-height: 1.25; }
+.jd-fact-sub { margin: .25rem 0 0; font-size: .8rem; font-weight: 600; color: var(--muted); }
+.jd-fact--salary { background: linear-gradient(135deg, #fff6ee, #ffe9d6); }
+.jd-fact--salary .jd-fact-label .material-symbols-outlined { color: var(--orange); }
+.jd-fact--salary .jd-fact-value { font-size: 1.4rem; color: var(--orange-d); }
+.jd-bar { height: .45rem; margin-top: .5rem; border-radius: 999px; background: #dbe8f4; overflow: hidden; }
+.jd-bar > span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--teal), #25c2cf); }
+.jd-ok { color: #0b8a55 !important; }
+.jd-warn { color: var(--orange-d) !important; }
+.jd-danger { color: #d92d20 !important; }
+.jd-skills { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; padding: 1.1rem 1.5rem 1.4rem; background: var(--tint); }
+.jd-skills-title { display: flex; align-items: center; gap: .35rem; margin-right: .35rem; font-size: .85rem; font-weight: 800; color: var(--navy-d); }
+.jd-skills-title .material-symbols-outlined { color: var(--teal); font-size: 1.2rem; }
+.jd-chip { padding: .38rem .9rem; border-radius: 999px; background: #fff; border: 1.5px solid #b9d7f2; color: var(--navy); font-size: .85rem; font-weight: 700; }
+
+/* --- Thẻ nội dung --- */
+.jd-card { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.75rem 2rem 2rem; box-shadow: 0 10px 28px rgba(10, 37, 68, .06); overflow: hidden; }
+.jd-card::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: .35rem; background: var(--accent, var(--teal)); }
+.jd-card--teal { --accent: var(--teal); --accent-soft: #e0f6f8; --accent-ink: var(--teal-d); }
+.jd-card--navy { --accent: var(--navy); --accent-soft: #e3eefb; --accent-ink: var(--navy); }
+.jd-card--orange { --accent: var(--orange); --accent-soft: #ffeedd; --accent-ink: var(--orange-d); }
+.jd-card-head { display: flex; align-items: center; gap: .8rem; margin-bottom: 1.25rem; }
+.jd-ico { flex: none; width: 2.6rem; height: 2.6rem; display: flex; align-items: center; justify-content: center; border-radius: .9rem; background: var(--accent-soft); color: var(--accent-ink); }
+.jd-ico .material-symbols-outlined { font-size: 1.5rem; }
+.jd-card-head h2 { margin: 0; font-family: 'Manrope','Inter',sans-serif; font-size: 1.3rem; font-weight: 800; color: var(--navy-d); letter-spacing: -.01em; }
+.jd-prose { white-space: pre-line; font-size: 1rem; line-height: 1.75; color: #2c4466; }
+.jd-checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
+.jd-checks li { display: flex; align-items: flex-start; gap: .75rem; padding: .8rem 1rem; border-radius: 1rem; background: var(--tint); color: #23395a; line-height: 1.55; font-weight: 500; }
+.jd-checks li .material-symbols-outlined { flex: none; margin-top: .1rem; color: var(--teal); font-size: 1.35rem; font-variation-settings: 'FILL' 1; }
+.jd-perks { list-style: none; margin: 0; padding: 0; display: grid; gap: .8rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.jd-perks li { display: flex; align-items: center; gap: .75rem; padding: .9rem 1rem; border-radius: 1rem; background: linear-gradient(135deg, #fff7ef, #ffeedd); border: 1px solid #ffd9b8; color: #5a2a08; font-weight: 600; line-height: 1.4; }
+.jd-perks li .material-symbols-outlined { flex: none; width: 2.2rem; height: 2.2rem; display: flex; align-items: center; justify-content: center; border-radius: .75rem; background: var(--orange); color: #fff; font-size: 1.25rem; }
+
+/* --- Cột phải --- */
+.jd-apply { background: #fff; border: 2px solid var(--teal); border-radius: 1.5rem; padding: 0; overflow: hidden; box-shadow: 0 16px 40px rgba(0,168,181,.2); }
+.jd-apply-head { padding: 1.1rem 1.5rem; background: linear-gradient(120deg, #00a8b5, #15559a); color: #fff; }
+.jd-apply-head p { margin: 0; font-weight: 800; font-size: 1.05rem; font-family: 'Manrope','Inter',sans-serif; }
+.jd-apply-head small { display: block; margin-top: .25rem; font-size: .82rem; font-weight: 600; color: #d6f3f6; }
+.jd-apply-body { padding: 1.25rem 1.5rem 1.5rem; display: grid; gap: .75rem; }
+.jd-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; width: 100%; padding: .9rem 1rem; border-radius: 1rem; font-size: 1rem; font-weight: 800; text-align: center; text-decoration: none; cursor: pointer; transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; border: 2px solid transparent; }
+.jd-btn:focus-visible { outline: 3px solid rgba(0,168,181,.55); outline-offset: 2px; }
+.jd-btn--primary { background: linear-gradient(135deg, #ff8a3d, #f37021 55%, #d95a10); color: #fff; font-size: 1.1rem; padding: 1.05rem 1rem; box-shadow: 0 12px 26px rgba(243,112,33,.38); }
+.jd-btn--primary:hover { transform: translateY(-2px); box-shadow: 0 16px 32px rgba(243,112,33,.46); }
+.jd-btn--ghost { background: #fff; border-color: #b9d7f2; color: var(--navy); }
+.jd-btn--ghost:hover { background: var(--tint); border-color: var(--navy); }
+.jd-btn--saved { background: #fff3e8; border-color: var(--orange); color: var(--orange-d); }
+.jd-btn--soft { background: #e0f6f8; border-color: #9ddde3; color: var(--teal-d); }
+.jd-btn--soft:hover { background: #cdeff2; border-color: var(--teal); }
+.jd-btn--off { background: #e9eef4; color: #7d8fa6; cursor: not-allowed; }
+.jd-done { text-align: center; padding: .5rem 0; }
+.jd-done .material-symbols-outlined { font-size: 3rem; color: #0b8a55; font-variation-settings: 'FILL' 1; }
+.jd-done p { margin: .35rem 0 0; font-weight: 800; color: #0b8a55; font-size: 1.1rem; }
+.jd-done a { display: inline-block; margin-top: .4rem; color: var(--navy); font-weight: 700; text-decoration: underline; }
+.jd-note { margin: 0; text-align: center; font-size: .9rem; color: var(--muted); }
+
+.jd-company-card { background: #fff; border: 1px solid var(--line); border-radius: 1.5rem; padding: 1.4rem 1.5rem 1.5rem; box-shadow: 0 10px 28px rgba(10,37,68,.06); }
+.jd-side-title { display: flex; align-items: center; gap: .5rem; margin: 0 0 1rem; font-family: 'Manrope','Inter',sans-serif; font-size: 1.05rem; font-weight: 800; color: var(--navy-d); }
+.jd-side-title .material-symbols-outlined { color: var(--teal); }
+.jd-company-head { display: flex; align-items: center; gap: .9rem; padding: .9rem; border-radius: 1.1rem; background: var(--tint); margin-bottom: 1rem; }
+.jd-company-head .jd-logo { width: 3.6rem; height: 3.6rem; box-shadow: 0 4px 12px rgba(21,85,154,.15); border: 1px solid var(--line); }
+.jd-company-head strong { font-size: 1.05rem; color: var(--navy-d); line-height: 1.25; }
+.jd-info { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+.jd-info li { display: flex; align-items: flex-start; gap: .65rem; font-size: .92rem; color: #2c4466; line-height: 1.45; word-break: break-word; }
+.jd-info li .material-symbols-outlined { flex: none; margin-top: .05rem; color: var(--teal); }
+.jd-info a { color: var(--navy); font-weight: 700; text-decoration: none; }
+.jd-info a:hover { text-decoration: underline; }
+
+.jd-related { display: grid; gap: .7rem; }
+.jd-related a { display: flex; align-items: center; gap: .8rem; padding: .8rem; border-radius: 1rem; border: 1px solid var(--line); background: #fff; text-decoration: none; transition: border-color .2s ease, background-color .2s ease, transform .2s ease; }
+.jd-related a:hover { border-color: var(--teal); background: #f2fbfc; transform: translateX(2px); }
+.jd-related .jd-logo { width: 2.8rem; height: 2.8rem; border-radius: .8rem; box-shadow: none; border: 1px solid var(--line); }
+.jd-related .jd-logo .material-symbols-outlined { font-size: 1.4rem; }
+.jd-related-info { min-width: 0; flex: 1; }
+.jd-related-info b { display: block; font-size: .95rem; color: var(--navy-d); line-height: 1.3; }
+.jd-related-info span { display: block; margin-top: .15rem; font-size: .8rem; color: var(--muted); }
+.jd-related-info em { font-style: normal; font-weight: 800; color: var(--orange-d); }
+.jd-related .go { color: var(--teal); }
+@media (max-width: 640px) { .jd-hero-top { padding: 1.25rem; flex-direction: column; align-items: flex-start; } .jd-card { padding: 1.4rem 1.25rem 1.6rem; } }
+{% endblock %}
+
+{% block body %}
+{% include 'partials/navbar.html' %}
+
+{% with days=job.get_deadline_days_left %}
+<div class="jd">
+
+  <!-- ================= Cột chính ================= -->
+  <div class="jd-main">
+
+    <!-- Tiêu đề + thông tin quan trọng -->
+    <section class="jd-hero">
+      <div class="jd-hero-top">
+        <div class="jd-logo">
+          {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt="{{ job.employer.company_name }}"/>{% else %}<span class="material-symbols-outlined">business</span>{% endif %}
+        </div>
+        <div class="jd-hero-text">
+          <span class="jd-type">{{ job.get_job_type_display }}</span>
+          <h1>{{ job.title }}</h1>
+          <p class="jd-company">{{ job.employer.company_name }}{% if job.employer.is_verified %}<span class="material-symbols-outlined" title="Doanh nghiệp đã được xác minh">verified</span>{% endif %}</p>
+        </div>
+      </div>
+
+      <div class="jd-facts">
+        <div class="jd-fact jd-fact--salary">
+          <p class="jd-fact-label"><span class="material-symbols-outlined">payments</span>Mức lương</p>
+          <p class="jd-fact-value">{{ job.get_salary_display }}</p>
+        </div>
+        <div class="jd-fact">
+          <p class="jd-fact-label"><span class="material-symbols-outlined">location_on</span>Địa điểm</p>
+          <p class="jd-fact-value">{{ job.location }}</p>
+        </div>
+        <div class="jd-fact">
+          <p class="jd-fact-label"><span class="material-symbols-outlined">groups</span>Số lượng tuyển</p>
+          {% if job.is_full %}
+          <p class="jd-fact-value jd-danger">Đã tuyển đủ</p>
+          {% else %}
+          <p class="jd-fact-value jd-ok">Còn {{ job.get_slots_remaining }}/{{ job.slots }} vị trí</p>
+          <div class="jd-bar" aria-hidden="true"><span style="width: {{ job.get_slots_remaining_percent }}%"></span></div>
+          {% endif %}
+        </div>
+        <div class="jd-fact">
+          <p class="jd-fact-label"><span class="material-symbols-outlined">event</span>Hạn nộp hồ sơ</p>
+          {% if job.deadline %}
+          <p class="jd-fact-value">{{ job.deadline|date:"d/m/Y" }}</p>
+          {% if days < 0 %}<p class="jd-fact-sub jd-danger">Đã hết hạn</p>{% elif days == 0 %}<p class="jd-fact-sub jd-danger">Hết hạn hôm nay</p>{% elif days <= 7 %}<p class="jd-fact-sub jd-warn">Chỉ còn {{ days }} ngày</p>{% else %}<p class="jd-fact-sub">Còn {{ days }} ngày</p>{% endif %}
+          {% else %}
+          <p class="jd-fact-value">Không giới hạn</p>
+          {% endif %}
+        </div>
+      </div>
+
+      {% if job.get_skills_list %}
+      <div class="jd-skills">
+        <span class="jd-skills-title"><span class="material-symbols-outlined">bolt</span>Kỹ năng</span>
+        {% for skill in job.get_skills_list %}<span class="jd-chip">{{ skill }}</span>{% endfor %}
+      </div>
+      {% endif %}
+    </section>
+
+    <!-- Mô tả -->
+    <section class="jd-card jd-card--teal">
+      <header class="jd-card-head">
+        <span class="jd-ico"><span class="material-symbols-outlined">work</span></span>
+        <h2>Mô tả công việc</h2>
+      </header>
+      <div class="jd-prose">{{ job.description }}</div>
+    </section>
+
+    <!-- Yêu cầu -->
+    {% if job.get_requirements_list %}
+    <section class="jd-card jd-card--navy">
+      <header class="jd-card-head">
+        <span class="jd-ico"><span class="material-symbols-outlined">fact_check</span></span>
+        <h2>Yêu cầu ứng viên</h2>
+      </header>
+      <ul class="jd-checks">
+        {% for item in job.get_requirements_list %}<li><span class="material-symbols-outlined">check_circle</span><span>{{ item }}</span></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+
+    <!-- Quyền lợi -->
+    {% if job.get_benefits_list %}
+    <section class="jd-card jd-card--orange">
+      <header class="jd-card-head">
+        <span class="jd-ico"><span class="material-symbols-outlined">redeem</span></span>
+        <h2>Quyền lợi &amp; Phúc lợi</h2>
+      </header>
+      <ul class="jd-perks">
+        {% for item in job.get_benefits_list %}<li><span class="material-symbols-outlined">star</span><span>{{ item }}</span></li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  </div>
+
+  <!-- ================= Cột phải ================= -->
+  <aside class="jd-side">
+
+    {% if not user.is_authenticated or user.role == 'student' %}
+    <div class="jd-apply">
+      <div class="jd-apply-head">
+        <p>Quan tâm vị trí này?</p>
+        <small>{% if job.is_full %}Vị trí đã tuyển đủ{% else %}Còn {{ job.get_slots_remaining }} vị trí{% endif %}{% if job.deadline and days >= 0 %} · hạn nộp còn {{ days }} ngày{% endif %}</small>
+      </div>
+      <div class="jd-apply-body">
+        {% if user.is_authenticated %}
+          {% if has_applied %}
+          <div class="jd-done">
+            <span class="material-symbols-outlined">check_circle</span>
+            <p>Bạn đã ứng tuyển</p>
+            <a href="{% url 'my_applications' %}">Xem đơn ứng tuyển</a>
+          </div>
+          {% elif job.is_full %}
+          <div class="jd-btn jd-btn--off">Đã tuyển đủ số lượng</div>
+          {% else %}
+          <a href="{% url 'apply_job' job.pk %}" class="jd-btn jd-btn--primary"><span class="material-symbols-outlined">send</span>Ứng tuyển ngay</a>
+          {% endif %}
+          <form method="post" action="{% url 'toggle_save_job' job.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="jd-btn {% if is_saved %}jd-btn--saved{% else %}jd-btn--ghost{% endif %}"><span class="material-symbols-outlined">{% if is_saved %}bookmark{% else %}bookmark_border{% endif %}</span>{% if is_saved %}Đã lưu việc làm{% else %}Lưu việc làm{% endif %}</button>
+          </form>
+          <form method="post" action="{% url 'start_conversation_employer' job.employer.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="jd-btn jd-btn--soft"><span class="material-symbols-outlined">forum</span>Nhắn tin nhà tuyển dụng</button>
+          </form>
+        {% else %}
+          <p class="jd-note">Đăng nhập để ứng tuyển vị trí này</p>
+          <a href="{% url 'login' %}?next={{ request.path }}" class="jd-btn jd-btn--primary"><span class="material-symbols-outlined">login</span>Đăng nhập &amp; Ứng tuyển</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Về công ty -->
+    <div class="jd-company-card">
+      <h3 class="jd-side-title"><span class="material-symbols-outlined">apartment</span>Về công ty</h3>
+      <div class="jd-company-head">
+        <div class="jd-logo">
+          {% if job.employer.logo %}<img src="{{ job.employer.logo.url }}" alt=""/>{% else %}<span class="material-symbols-outlined">business</span>{% endif %}
+        </div>
+        <strong>{{ job.employer.company_name }}</strong>
+      </div>
+      <ul class="jd-info">
+        {% if job.employer.industry %}<li><span class="material-symbols-outlined">category</span><span>{{ job.employer.industry }}</span></li>{% endif %}
+        {% if job.employer.website %}<li><span class="material-symbols-outlined">language</span><a href="{{ job.employer.website }}" target="_blank" rel="noopener noreferrer">{{ job.employer.website }}</a></li>{% endif %}
+        {% if job.employer.address %}<li><span class="material-symbols-outlined">location_on</span><span>{{ job.employer.address }}</span></li>{% endif %}
+      </ul>
+    </div>
+
+    <!-- Việc làm khác -->
+    {% if related_jobs %}
+    <div class="jd-company-card">
+      <h3 class="jd-side-title"><span class="material-symbols-outlined">work_history</span>Việc làm khác từ {{ job.employer.company_name }}</h3>
+      <div class="jd-related">
+        {% for rjob in related_jobs %}
+        <a href="{% url 'job_detail' rjob.pk %}">
+          <div class="jd-logo">
+            {% if rjob.employer.logo %}<img src="{{ rjob.employer.logo.url }}" alt=""/>{% else %}<span class="material-symbols-outlined">business</span>{% endif %}
+          </div>
+          <div class="jd-related-info">
+            <b>{{ rjob.title }}</b>
+            <span>{{ rjob.location }} · <em>{{ rjob.get_salary_display }}</em></span>
+          </div>
+          <span class="material-symbols-outlined go">chevron_right</span>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </aside>
+
+</div>
+{% endwith %}
+{% endblock %}
